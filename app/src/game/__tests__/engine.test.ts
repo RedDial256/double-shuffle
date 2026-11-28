@@ -37,7 +37,14 @@ function teleport(cube: Cube, game: number, worldY: number) {
   cube.forwardEdgeY = worldY - 0.5;
 }
 
-function newMatch(mode: GameMode = classicMode) {
+/**
+ * Classic without bumpers: these tests aim cubes at exact spots, and a
+ * bumper popping up at random would get in the way (bumpers.test.ts covers
+ * them).
+ */
+const classicWithoutBumpers: GameMode = { ...classicMode, bumpers: 0 };
+
+function newMatch(mode: GameMode = classicWithoutBumpers) {
   const engine = new GameEngine();
   const events: EngineEvent[] = [];
   engine.subscribe((ev) => events.push(ev));
@@ -355,7 +362,7 @@ describe('knockouts', () => {
 
 describe('game modes', () => {
   const quick: GameMode = {
-    ...classicMode,
+    ...classicWithoutBumpers,
     id: 'test-quick',
     name: 'Test quick',
     targetScore: 3,

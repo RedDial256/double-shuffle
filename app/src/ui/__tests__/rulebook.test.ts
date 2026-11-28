@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { classicMode } from '../../game/mode';
+import { chaoticMode, classicMode, customMode } from '../../game/mode';
 import { rulebook } from '../rulebook';
 
 const text = (mode = classicMode) =>
@@ -55,5 +55,15 @@ describe('rulebook', () => {
     expect(rules).toContain('21 points');
     expect(rules).toContain('3 cubes per round');
     expect(rules).toContain('up to 1 wind charge');
+  });
+
+  it('explains bumpers only in a mode that has them', () => {
+    const idsOf = (mode = classicMode) =>
+      rulebook(mode).map((section) => section.id);
+    expect(idsOf(customMode({ bumpers: 0 }))).not.toContain('bumpers');
+    expect(idsOf(classicMode)).toContain('bumpers');
+    expect(text(classicMode)).toContain('up to 3 at a time');
+    expect(text(chaoticMode)).toContain('up to 5 at a time');
+    expect(text(classicMode)).toContain('within 2 blocks of a cube');
   });
 });

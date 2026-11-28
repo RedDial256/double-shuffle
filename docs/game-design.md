@@ -100,11 +100,10 @@ The game logic (`app/src/game/`) is plain TypeScript with no React dependency, s
 
 ## 12. Open Questions / To Confirm
 
-Resolved so far: win condition (Section 7), cubes per team (Section 2), camera for v1 (Section 9), tech stack (Section 11). Still open:
+Resolved so far: win condition (Section 7), cubes per team (Section 2), camera for v1 (Section 9), tech stack (Section 11), RNG bumpers (docs/decisions.md D-31). Still open:
 
 - **Rounds per match / cubes per round tuning**: confirmed these should be adjustable for pacing (Section 2), but a sensible *default* still needs picking for the first prototype (e.g., does a full 4-vs-4 round realistically move the score enough toward 15, or should rounds be shorter with more of them?).
 - **Board dimensions / zone widths**: exact proportions of neutral ice vs. zones 1/2/3/edge relative to total rink length.
-- **RNG bumpers**: how many appear per round, where can they appear, do they block/deflect/destroy cubes, and are they visible before the throw or only revealed as the cube travels?
 - **Wind charge mechanics**: exact trajectory/targeting, cooldown or reload between charges, whether both wind charges can be aimed independently, and whether there's a way to *counter* a windburst.
 - **Knockout mechanics**: can a knockout shot also trigger the Round Killer or the -1 penalty? Does the cube used for a knockout also need to survive/stay in bounds to score itself?
 - **Turn order**: who shoots first each round, and does that alternate?

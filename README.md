@@ -134,8 +134,9 @@ loop and win condition) and a first cut of the HUD are in place. What's left:
 * **Balance.** The physics numbers are reasoned, not playtested. Expect to move
   them.
 
-Explicitly out of scope and not built, per the brief: RNG bumpers, the
-3rd-person puck cam, the second ruleset variant, online multiplayer.
+Explicitly out of scope and not built, per the brief: the 3rd-person puck
+cam, the second ruleset variant, online multiplayer. Random bumpers were
+out of scope too, but are now in (D-31).
 
 ## Note on the reference images
 

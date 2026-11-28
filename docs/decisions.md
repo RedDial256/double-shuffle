@@ -411,3 +411,34 @@ clamped the same way.
 
 The numbers are a first guess and are tuned in the playtests (M2). Restart
 keeps the mode; a new mode needs a new match from Home.
+
+## D-31 — Random bumpers that come and go
+
+Random bumpers (#79) were out of scope in the brief. The user asked for them
+in 0.2.0, as an option per mode, because the original has them.
+
+* **On in every preset.** The original has them, so Classic and Quick have up
+  to 3 on the ice at once and Chaotic up to 5. Custom sets the count from 0
+  (off) to 8.
+* **They keep changing, in real time.** From the start of a match a new
+  bumper appears every 0.5 to 2.5 seconds, up to the mode's count, and each
+  stays 4 to 10 seconds. It runs in every phase, whoever's turn it is and
+  while a player is still aiming, so there is no layout to learn (the
+  rulebook: "No need to look for a pattern, there isn't one"). They carry on
+  across rounds and are cleared only for a new match. They stop at game
+  over.
+* **Never next to a cube.** A bumper only appears at least 2 blocks
+  (`bumperCubeClearance`) from any cube on the ice, so it never traps or
+  shoves a cube by appearing. Two bumpers keep a cube's width and a bit more
+  (`bumperGap`) between them, so a cube can always pass.
+* **The neutral zone only.** Bumpers sit on the plain ice between the two
+  ends, clear of the dividers, the scoring bands and the side walls, so they
+  change the way through but never the score of a cube that has stopped.
+* **Static concrete posts.** Each is a fixed circle body that bounces cubes
+  like a wall (`bumperBounce` 0.6). Wind charges and blasts pass through
+  them. A bumper grows in and shrinks away over 0.35 s, so a player sees it
+  arrive and leave; the body is there for its whole life.
+* **Original art.** A grey concrete post seen from above, with a lit top and
+  a brass rim.
+
+The counts, lifetimes and delay are a first guess for the M2 playtests.

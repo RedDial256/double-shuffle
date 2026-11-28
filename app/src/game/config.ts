@@ -57,6 +57,24 @@ export const config = {
   /** Charge detonates when it is this close to a cube's centre. */
   windTriggerDistance: 0.75,
 
+  // Random bumpers (bumpers.ts, D-31)
+  /** Radius of a bumper, in blocks. */
+  bumperRadius: 0.6,
+  /** Bounce off a bumper: concrete, like the cubes. */
+  bumperBounce: 0.6,
+  /** Room left between two bumpers, so a cube can pass between them. */
+  bumperGap: 1.2,
+  /** A bumper only appears at least this many blocks from any cube. */
+  bumperCubeClearance: 2,
+  /** How long a bumper stays on the ice. */
+  bumperLifetimeSeconds: { min: 4, max: 10 },
+  /** Wait between one bumper appearing and the next. */
+  bumperSpawnDelaySeconds: { min: 0.5, max: 2.5 },
+  /** Time a bumper takes to grow in, and to shrink away. */
+  bumperFadeSeconds: 0.35,
+  /** Room left between a bumper and the side walls. */
+  bumperWallGap: 1,
+
   // Timings (seconds)
   maxSlideSeconds: 25,
   resolveDelay: 0.9,

@@ -80,6 +80,12 @@ export default function NewMatchScreen() {
                 updateCustomSettings({ windStrength })
               }
             />
+            <Stepper
+              label="Bumpers on the ice"
+              value={customSettings.bumpers}
+              {...customLimits.bumpers}
+              onChange={(bumpers) => updateCustomSettings({ bumpers })}
+            />
           </View>
         </ModeCard>
       </ScrollView>

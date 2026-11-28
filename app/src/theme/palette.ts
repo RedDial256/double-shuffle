@@ -24,6 +24,8 @@ export const palette = {
   navy700: '#2e3a55',
   red500: '#d8452f',
   slate300: '#9aa3b5',
+  stone300: '#c2c6cc',
+  stone600: '#666b73',
   slate500: '#5a6070',
   slate800: '#2a2f3a',
   slate950: '#14171f',

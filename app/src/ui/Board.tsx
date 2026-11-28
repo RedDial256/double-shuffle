@@ -14,6 +14,7 @@ import {
 import type { SharedValue } from 'react-native-reanimated';
 import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
+import { bumperScale } from '../game/bumpers';
 import {
   config,
   dispensers,
@@ -34,6 +35,7 @@ import { useEngineState } from './useEngineState';
 /** Per cube: x, y, angle, visible. Per charge: x, y, radius, alpha. */
 const CUBE_STRIDE = 4;
 const CHARGE_STRIDE = 4;
+const BUMPER_STRIDE = 4;
 
 function shade(hex: string, amount: number): string {
   const packedColor = parseInt(hex.slice(1), 16);
@@ -98,6 +100,12 @@ export function Board({ engine }: Props) {
             flashLeft
           );
         } else out.push(charge.x, charge.y, 0.3, 1);
+      }
+      for (let slotIndex = 0; slotIndex < frameSlots.bumpers; slotIndex++) {
+        const bumper = engine.bumpers[slotIndex];
+        if (bumper) {
+          out.push(bumper.x, bumper.y, bumper.radius * bumperScale(bumper), 1);
+        } else out.push(0, 0, 0, 0);
       }
       frame.value = out;
       raf = requestAnimationFrame(loop);
@@ -225,6 +233,19 @@ export function Board({ engine }: Props) {
             />
           ))}
 
+          {/* Random bumpers, growing in and shrinking away */}
+          {Array.from({ length: slots.bumpers }, (_, slotIndex) => (
+            <BumperSprite
+              key={`b${slotIndex}`}
+              frame={frame}
+              offset={
+                slots.cubes * CUBE_STRIDE +
+                slots.charges * CHARGE_STRIDE +
+                slotIndex * BUMPER_STRIDE
+              }
+            />
+          ))}
+
           {/* Cubes */}
           {Array.from({ length: slots.cubes }, (_, slotIndex) => (
             <CubeSprite
@@ -328,6 +349,48 @@ function CubeSprite({
           />
         )}
       </Group>
+    </Group>
+  );
+}
+
+/** A concrete post seen from above, with a brass rim and a lit top. */
+function BumperSprite({
+  frame,
+  offset,
+}: {
+  frame: SharedValue<number[]>;
+  /** Where this bumper's values start in `frame`, after cubes and charges. */
+  offset: number;
+}) {
+  const center = useDerivedValue(() =>
+    vec(frame.value[offset] ?? 0, frame.value[offset + 1] ?? 0)
+  );
+  const radius = useDerivedValue(() => frame.value[offset + 2] ?? 0);
+  const topCenter = useDerivedValue(() => {
+    const bumperRadius = frame.value[offset + 2] ?? 0;
+    return vec(
+      (frame.value[offset] ?? 0) - bumperRadius * 0.2,
+      (frame.value[offset + 1] ?? 0) - bumperRadius * 0.2
+    );
+  });
+  const topRadius = useDerivedValue(
+    () => (frame.value[offset + 2] ?? 0) * 0.45
+  );
+  const rimRadius = useDerivedValue(() =>
+    Math.max(0, (frame.value[offset + 2] ?? 0) - 0.05)
+  );
+  const opacity = useDerivedValue(() => frame.value[offset + 3] ?? 0);
+  return (
+    <Group opacity={opacity}>
+      <Circle c={center} r={radius} color={colors.board.bumper} />
+      <Circle c={topCenter} r={topRadius} color={colors.board.bumperTop} />
+      <Circle
+        c={center}
+        r={rimRadius}
+        color={colors.board.bumperRim}
+        style="stroke"
+        strokeWidth={0.1}
+      />
     </Group>
   );
 }

@@ -7,6 +7,10 @@ export const colors = {
   background: palette.slate950,
   /** Board drawing on the Skia canvas. */
   board: {
+    /** A random bumper on the ice: a concrete post with a brass rim. */
+    bumper: palette.stone600,
+    bumperTop: palette.stone300,
+    bumperRim: palette.gold400,
     dispenser: palette.brown900,
     divider: palette.grey500,
     ice: palette.ice100,
