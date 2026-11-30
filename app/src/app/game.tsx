@@ -14,6 +14,10 @@ import { useSettingsStore } from '../ui/settingsStore';
 import { ThrowPanel } from '../ui/ThrowPanel';
 import { ThrowViewToggle } from '../ui/ThrowViewToggle';
 
+/** Shares of the height under the score band for the board and the throw panel. */
+const BOARD_SHARE = 7;
+const PANEL_SHARE = 3;
+
 /** The match itself: the board, the HUD and a way into the Pause menu. */
 export default function GameScreen() {
   const engine = useGameEngine();
@@ -62,26 +66,23 @@ export default function GameScreen() {
       <Hud
         engine={engine}
         board={
-          throwView === 'stick' ? (
-            <View style={styles.fill}>
-              <View style={styles.board}>
-                <Board engine={engine} />
-              </View>
-              <View style={styles.throwPanel}>
-                <ThrowPanel engine={engine} />
-                <View style={styles.toggleInPanel}>
-                  <ThrowViewToggle />
+          <View style={styles.fill}>
+            {throwView === 'stick' ? (
+              <>
+                <View style={styles.board}>
+                  <Board engine={engine} />
                 </View>
-              </View>
-            </View>
-          ) : (
-            <View style={styles.fill}>
+                <View style={styles.throwPanel}>
+                  <ThrowPanel engine={engine} />
+                </View>
+              </>
+            ) : (
               <Board engine={engine} />
-              <View style={styles.toggleOnBoard}>
-                <ThrowViewToggle />
-              </View>
+            )}
+            <View style={styles.toggle}>
+              <ThrowViewToggle />
             </View>
-          )
+          </View>
         }
         onPause={openPause}
         onQuitToHome={() => router.dismissTo('/')}
@@ -96,14 +97,15 @@ const styles = StyleSheet.create({
   // In the stick view the board takes about 70% under the score band and the
   // throw panel the rest; aiming on the board, the board fills it all
   // (docs/decisions.md D-30).
-  board: { flex: 7 },
-  throwPanel: { flex: 3 },
-  // The view toggle sits outside the touch areas so a press on it is never
+  board: { flex: BOARD_SHARE },
+  throwPanel: { flex: PANEL_SHARE },
+  // The view toggle floats in the same spot in both views, at the top left
+  // of the throw panel, and outside the touch areas so a press on it is never
   // taken for a throw.
-  toggleInPanel: { position: 'absolute', top: spacing.xs, left: spacing.xs },
-  toggleOnBoard: {
+  toggle: {
     position: 'absolute',
-    bottom: spacing.xs,
+    top: `${(BOARD_SHARE / (BOARD_SHARE + PANEL_SHARE)) * 100}%`,
     left: spacing.xs,
+    marginTop: spacing.xs,
   },
 });

@@ -558,8 +558,9 @@ shooter's point of view).
   `useAim` (closes #16).
 * **Board aim.** A button swaps to the earlier pull-back aim on the board,
   which the user wanted to keep next to the more authentic stick view. It
-  sits at the top left of the panel, or at the bottom left of the board in
-  board aim, outside both touch areas. In board aim the panel is hidden and
+  floats in the same spot in both views, at the top left of the panel, so
+  in board aim it doesn't sit over the platform where the cube is lined up.
+  It is outside both touch areas. In board aim the panel is hidden and
   the board fills the screen. A drag on the ice pulls back from the cube
   (the `aimDrag*` settings, up to 22° to each side), and a drag on the
   shooter's platform lines up. The throw is a centre hit. The choice is
