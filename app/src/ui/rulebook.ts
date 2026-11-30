@@ -63,7 +63,7 @@ export function rulebook(
             title: 'Bumpers',
             paragraphs: [
               `Bumpers keep popping up on the plain ice between the two ends, up to ${mode.bumpers} at a time. Each one stays for a few seconds and then vanishes, whoever's turn it is, so the way through changes while you aim. No need to look for a pattern, there isn't one. A bumper never appears within ${config.bumperCubeClearance} blocks of a cube.`,
-              'Cubes bounce off bumpers. Wind charges and their blasts pass straight through them.',
+              'Cubes bounce off bumpers. A wind charge that hits a bumper bursts against it, and a bumper shelters any cube behind it from the blast.',
             ],
           },
         ]
