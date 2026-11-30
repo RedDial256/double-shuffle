@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.2.0](https://github.com/RedDial256/double-shuffle/compare/v0.1.0...v0.2.0) (2026-11-30)
+
+
+### Features
+
+* add a History page about shuffleboard and Shuffled to Bits ([#76](https://github.com/RedDial256/double-shuffle/issues/76)) ([6e2ad08](https://github.com/RedDial256/double-shuffle/commit/6e2ad08612e20ab548595a91ffe6efbc7dfdd1b5))
+* add Expo Router with Home, Game, Pause, Rules and Settings ([#67](https://github.com/RedDial256/double-shuffle/issues/67)) ([62a3724](https://github.com/RedDial256/double-shuffle/commit/62a3724ce9cb4ad9c25401a26abbff5a74ab4b6c))
+* add Quick, Classic and Chaotic presets and a Custom mode ([#69](https://github.com/RedDial256/double-shuffle/issues/69)) ([141c60a](https://github.com/RedDial256/double-shuffle/commit/141c60a5dd5b2cfdbd3b5c5cc5df8a2c89e8d379))
+* add random bumpers that come and go on the ice ([#80](https://github.com/RedDial256/double-shuffle/issues/80)) ([e2bcb63](https://github.com/RedDial256/double-shuffle/commit/e2bcb631f09000336cdf1bcc62795baa1aa47823))
+* add rematch, Home and a board reset to the game over screen ([#70](https://github.com/RedDial256/double-shuffle/issues/70)) ([d9db661](https://github.com/RedDial256/double-shuffle/commit/d9db661d0523915bf3cb0b54b375c1b410f9d745))
+* make each throw stray from the aim by a normal angle, shown as a cone ([#83](https://github.com/RedDial256/double-shuffle/issues/83)) ([9a01bb1](https://github.com/RedDial256/double-shuffle/commit/9a01bb12f372c33c504bef3df01e6d91c31188f5))
+* move the score into a band above the board and crop the platforms ([#74](https://github.com/RedDial256/double-shuffle/issues/74)) ([d3c2bea](https://github.com/RedDial256/double-shuffle/commit/d3c2bea1624602ac19e6e7e6d51b2db5c6431077))
+* open Settings from the Pause menu ([#81](https://github.com/RedDial256/double-shuffle/issues/81)) ([e7e97f7](https://github.com/RedDial256/double-shuffle/commit/e7e97f73d6d6311bddc61c09945a0b02c7f38382))
+* pause the match when the app leaves the foreground ([#68](https://github.com/RedDial256/double-shuffle/issues/68)) ([f94353e](https://github.com/RedDial256/double-shuffle/commit/f94353effe4cbeb6bc0ba111886bfeece2bb54ef))
+* save the chosen mode, Custom options and sound and haptics toggles ([#73](https://github.com/RedDial256/double-shuffle/issues/73)) ([2f717f1](https://github.com/RedDial256/double-shuffle/commit/2f717f1277326b3779b249250e68215a290540d3))
+* throw from the shooter's point of view with a free hit point on the cube ([#77](https://github.com/RedDial256/double-shuffle/issues/77)) ([752fd22](https://github.com/RedDial256/double-shuffle/commit/752fd228d67bf50fe7eda862ff487e24023558df))
+* tune windbursts, keep edge cubes in play and let bumpers stop the wind ([#75](https://github.com/RedDial256/double-shuffle/issues/75)) ([fc6e605](https://github.com/RedDial256/double-shuffle/commit/fc6e605be5c8679b2913c5ff45febe49f5691463))
+
+
+### Bug Fixes
+
+* let throws reach full power and cancel forward drags ([#65](https://github.com/RedDial256/double-shuffle/issues/65)) ([ae53ee3](https://github.com/RedDial256/double-shuffle/commit/ae53ee32a780deeb877f49f3999ba352ae59c619))
+* size the board's cube and wind charge sprites from the match ([#66](https://github.com/RedDial256/double-shuffle/issues/66)) ([68ac464](https://github.com/RedDial256/double-shuffle/commit/68ac464b2f73e4290ca0f94e5c6da9e88f17f923))
+
 ## 0.1.0 (2026-11-28)
 
 
