@@ -8,6 +8,8 @@
 import type { Body } from 'planck';
 import { Box, Vec2, World } from 'planck';
 
+import type { Bumper } from './bumpers';
+import { bumperReach, drawSeconds, findBumperSpot } from './bumpers';
 import {
   config,
   dampAt,
@@ -85,6 +87,14 @@ export class GameEngine {
   random: () => number = Math.random;
   /** What the last throw's hit did, for the throw panel. */
   lastShot: HitShot | null = null;
+
+  /**
+   * Random numbers for where bumpers appear and how long they stay; tests
+   * replace it to make a match repeatable.
+   */
+  bumperRandom: () => number = Math.random;
+  /** The bumpers on the ice right now, never any in a mode without them. */
+  bumpers: Bumper[] = [];
   cubes: Cube[] = [];
   charges: WindCharge[] = [];
   liveCube: Cube | null = null;
@@ -100,6 +110,9 @@ export class GameEngine {
   paused = false;
 
   private world: World;
+  private bumperBodies = new Map<number, Body>();
+  /** Clock time when the next bumper may appear. */
+  private nextBumperAt = 0;
   private nextId = 0;
   private acc = 0;
   private slideTime = 0;
@@ -153,6 +166,7 @@ export class GameEngine {
     this.firstShooter = 0;
     this.winner = -1;
     this.timers = [];
+    this.clearBumpers();
     this.startRound();
   }
 
@@ -268,6 +282,73 @@ export class GameEngine {
     if (reached.length === 1) return reached[0];
     // Both crossed the line in the same round — the higher total takes it.
     return this.scores[0] >= this.scores[1] ? 0 : 1;
+  }
+
+  /** Takes every bumper off the ice, for a new match. */
+  private clearBumpers() {
+    for (const body of this.bumperBodies.values()) this.world.destroyBody(body);
+    this.bumperBodies.clear();
+    this.bumpers = [];
+    this.nextBumperAt = this.clock;
+  }
+
+  /**
+   * Ages the bumpers, takes away the ones whose time is up and adds a new
+   * one when it is due. Runs in every phase, whoever's turn it is, so the
+   * ice keeps changing while a player aims (D-31).
+   */
+  private stepBumpers(dt: number) {
+    if (this.phase === 'game_over') return;
+    for (const bumper of this.bumpers) bumper.age += dt;
+    for (const bumper of this.bumpers) {
+      if (bumper.age < bumper.lifetime) continue;
+      const body = this.bumperBodies.get(bumper.id);
+      if (body) this.world.destroyBody(body);
+      this.bumperBodies.delete(bumper.id);
+    }
+    this.bumpers = this.bumpers.filter(
+      (bumper) => bumper.age < bumper.lifetime
+    );
+
+    if (this.bumpers.length >= this.mode.bumpers) return;
+    if (this.clock < this.nextBumperAt) return;
+    this.nextBumperAt =
+      this.clock +
+      drawSeconds(config.bumperSpawnDelaySeconds, this.bumperRandom);
+    const cubes = this.cubes
+      .filter((cube) => this.isOnBoard(cube))
+      .map((cube) => ({
+        x: cube.x,
+        y: cube.y,
+        reach: HALF * Math.SQRT2,
+        clearance: config.bumperCubeClearance,
+      }));
+    const bumpers = this.bumpers.map((bumper) => ({
+      x: bumper.x,
+      y: bumper.y,
+      reach: bumperReach(bumper.halfSize),
+      clearance: config.bumperGap,
+    }));
+    const spot = findBumperSpot(this.bumperRandom, [...cubes, ...bumpers]);
+    if (!spot) return;
+    const bumper: Bumper = {
+      id: this.nextId++,
+      ...spot,
+      halfSize: config.bumperHalfSize,
+      age: 0,
+      lifetime: drawSeconds(config.bumperLifetimeSeconds, this.bumperRandom),
+    };
+    const body = this.world.createBody({
+      type: 'static',
+      position: Vec2(bumper.x, bumper.y),
+    });
+    body.createFixture({
+      shape: new Box(bumper.halfSize, bumper.halfSize),
+      friction: 0,
+      restitution: config.bumperBounce,
+    });
+    this.bumperBodies.set(bumper.id, body);
+    this.bumpers.push(bumper);
   }
 
   private clearCubes() {
@@ -577,6 +658,7 @@ export class GameEngine {
     }
     for (const cube of this.cubes) this.stepCube(cube, dt);
     this.stepCharges(dt);
+    this.stepBumpers(dt);
 
     if (this.phase === 'sliding') {
       this.slideTime += dt;

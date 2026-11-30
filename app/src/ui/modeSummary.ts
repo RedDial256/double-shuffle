@@ -1,4 +1,5 @@
 import type { GameMode } from '../game/mode';
+import { hasBumpers } from '../game/mode';
 
 const plural = (count: number, singular: string, pluralForm: string) =>
   `${count} ${count === 1 ? singular : pluralForm}`;
@@ -9,6 +10,7 @@ export function modeSummary(mode: Readonly<GameMode>): string {
     `${plural(mode.cubesPerRound, 'cube', 'cubes')} each`,
     `first to ${mode.targetScore}`,
     plural(mode.windChargesPerThrow, 'wind charge', 'wind charges'),
+    ...(hasBumpers(mode) ? [plural(mode.bumpers, 'bumper', 'bumpers')] : []),
   ].join(', ');
 }
 
@@ -16,6 +18,6 @@ export function modeSummary(mode: Readonly<GameMode>): string {
 export const modeTaglines: Record<string, string> = {
   quick: 'A short match for a few minutes.',
   classic: 'The rulebook rules.',
-  chaotic: 'More wind charges and stronger blasts.',
+  chaotic: 'More wind charges, stronger blasts and more bumpers.',
   custom: 'Set your own rules.',
 };

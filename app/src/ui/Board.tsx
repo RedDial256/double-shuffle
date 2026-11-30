@@ -15,6 +15,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
+import { bumperScale } from '../game/bumpers';
 import {
   config,
   dispensers,
@@ -47,6 +48,8 @@ const CHARGE_STRIDE = 5;
 const GUIDE_MIN_REACH = 4;
 /** Radius of a wind charge in flight, in blocks. */
 const BOLT_RADIUS = 0.5;
+/** Per bumper: x, y, half size, alpha. */
+const BUMPER_STRIDE = 4;
 
 function shade(hex: string, amount: number): string {
   const packedColor = parseInt(hex.slice(1), 16);
@@ -124,6 +127,17 @@ export function Board({ engine }: Props) {
             1
           );
         } else out.push(charge.x, charge.y, BOLT_RADIUS, 1, 0);
+      }
+      for (let slotIndex = 0; slotIndex < frameSlots.bumpers; slotIndex++) {
+        const bumper = engine.bumpers[slotIndex];
+        if (bumper) {
+          out.push(
+            bumper.x,
+            bumper.y,
+            bumper.halfSize * bumperScale(bumper),
+            1
+          );
+        } else out.push(0, 0, 0, 0);
       }
       frame.value = out;
 
@@ -265,6 +279,19 @@ export function Board({ engine }: Props) {
             />
           ))}
 
+          {/* Random bumpers, growing in and shrinking away */}
+          {Array.from({ length: slots.bumpers }, (_, slotIndex) => (
+            <BumperSprite
+              key={`b${slotIndex}`}
+              frame={frame}
+              offset={
+                slots.cubes * CUBE_STRIDE +
+                slots.charges * CHARGE_STRIDE +
+                slotIndex * BUMPER_STRIDE
+              }
+            />
+          ))}
+
           {/* Cubes */}
           {Array.from({ length: slots.cubes }, (_, slotIndex) => (
             <CubeSprite
@@ -381,6 +408,67 @@ function CubeSprite({
         height={1}
         color={colors.board.blastFlash}
         opacity={blastOpacity}
+      />
+    </Group>
+  );
+}
+
+/** How far a bumper's shadow falls, as a share of its half size. */
+const BUMPER_SHADOW_SHIFT = 0.35;
+/** Width of the lit top and left edges, as a share of the half size. */
+const BUMPER_HIGHLIGHT_WIDTH = 0.18;
+
+/**
+ * A block of ice raised a level above the rink, seen from above: a pale
+ * square lit from the top left, with its shadow falling to the bottom right.
+ * Drawn as a unit square from -1 to 1, scaled to the block's half size.
+ */
+function BumperSprite({
+  frame,
+  offset,
+}: {
+  frame: SharedValue<number[]>;
+  /** Where this bumper's values start in `frame`, after cubes and charges. */
+  offset: number;
+}) {
+  const transform = useDerivedValue(() => [
+    { translateX: frame.value[offset] ?? 0 },
+    { translateY: frame.value[offset + 1] ?? 0 },
+    { scale: frame.value[offset + 2] ?? 0 },
+  ]);
+  const opacity = useDerivedValue(() => frame.value[offset + 3] ?? 0);
+  return (
+    <Group transform={transform} opacity={opacity}>
+      <Rect
+        x={-1 + BUMPER_SHADOW_SHIFT}
+        y={-1 + BUMPER_SHADOW_SHIFT}
+        width={2}
+        height={2}
+        color={colors.board.bumperShadow}
+      />
+      <Rect x={-1} y={-1} width={2} height={2} color={colors.board.bumper} />
+      <Rect
+        x={-1}
+        y={-1}
+        width={2}
+        height={BUMPER_HIGHLIGHT_WIDTH}
+        color={colors.board.bumperHighlight}
+      />
+      <Rect
+        x={-1}
+        y={-1}
+        width={BUMPER_HIGHLIGHT_WIDTH}
+        height={2}
+        color={colors.board.bumperHighlight}
+      />
+      <Rect
+        x={-1}
+        y={-1}
+        width={2}
+        height={2}
+        color={colors.board.bumperEdge}
+        style="stroke"
+        strokeWidth={0.12}
       />
     </Group>
   );

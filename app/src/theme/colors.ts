@@ -7,6 +7,11 @@ export const colors = {
   background: palette.slate950,
   /** Board drawing on the Skia canvas. */
   board: {
+    /** A random bumper: a block of ice raised a level, lit from the top left. */
+    bumper: palette.ice50,
+    bumperEdge: palette.ice400,
+    bumperHighlight: palette.white,
+    bumperShadow: palette.blackAlpha22,
     /** Flash on a cube a wind blast just hit, and the core of a charge. */
     blastFlash: palette.white,
     dispenser: palette.brown900,
