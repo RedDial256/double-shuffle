@@ -8,6 +8,9 @@ import { describeCubes, formatSigned, summariseRound } from '../roundSummary';
 import type { ScorableCube } from '../scoring';
 import { scoreRound } from '../scoring';
 
+/** Classic without bumpers, so a random bumper can't move a cube. */
+const classicWithoutBumpers = { ...classicMode, bumpers: 0 };
+
 const far = yIceFar();
 const band = config.band;
 
@@ -117,7 +120,7 @@ describe('round break', () => {
 
   it('keeps the summary up for roundBreakDelay, then starts the next round', () => {
     const engine = new GameEngine();
-    engine.startMatch();
+    engine.startMatch(classicWithoutBumpers);
     playRound(engine);
     expect(engine.lastResultRound).toBe(1);
     expect(engine.lastResult).not.toBeNull();
@@ -137,7 +140,7 @@ describe('round break', () => {
 
   it('starts the next round early on nextRound()', () => {
     const engine = new GameEngine();
-    engine.startMatch();
+    engine.startMatch(classicWithoutBumpers);
     playRound(engine);
     engine.nextRound();
     expect(engine.phase).toBe('aiming');
@@ -152,7 +155,7 @@ describe('round break', () => {
 
   it('ignores nextRound() outside the round break', () => {
     const engine = new GameEngine();
-    engine.startMatch();
+    engine.startMatch(classicWithoutBumpers);
     const id = engine.liveCube!.id;
     engine.nextRound();
     expect(engine.liveCube!.id).toBe(id);
