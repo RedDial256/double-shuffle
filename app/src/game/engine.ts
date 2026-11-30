@@ -29,6 +29,8 @@ import type { GameMode } from './mode';
 import { defaultMode } from './mode';
 import type { CubeState, RoundResult } from './scoring';
 import { scoreRound } from './scoring';
+import type { SlideWobble } from './slideWobble';
+import { drawSlideWobble, slideHeading } from './slideWobble';
 
 export type Phase =
   'aiming' | 'sliding' | 'resolving' | 'round_break' | 'game_over';
@@ -91,6 +93,11 @@ export class GameEngine {
   bumperRandom: () => number = Math.random;
   /** The bumpers on the ice right now, never any in a mode without them. */
   bumpers: Bumper[] = [];
+  /**
+   * Random numbers for how each throw wobbles off its line; tests replace
+   * it to make a throw repeatable (D-32).
+   */
+  slideRandom: () => number = Math.random;
   cubes: Cube[] = [];
   charges: WindCharge[] = [];
   liveCube: Cube | null = null;
@@ -107,6 +114,13 @@ export class GameEngine {
 
   private world: World;
   private bumperBodies = new Map<number, Body>();
+  /** The wobble of the cube thrown this turn, while it slides. */
+  private slide: {
+    cubeId: number;
+    wobble: SlideWobble;
+    travelled: number;
+    heading: number;
+  } | null = null;
   /** Clock time when the next bumper may appear. */
   private nextBumperAt = 0;
   private nextId = 0;
@@ -631,6 +645,7 @@ export class GameEngine {
       if (this.isOnBoard(cube)) this.sync(cube);
       cube.blastedFor = Math.max(0, cube.blastedFor - dt);
     }
+    this.stepSlideWobble(dt);
     for (const cube of this.cubes) this.stepCube(cube, dt);
     this.stepCharges(dt);
     this.stepBumpers(dt);
@@ -650,6 +665,44 @@ export class GameEngine {
       this.timers = this.timers.filter((timer) => timer.at > this.clock);
       due.forEach((timer) => timer.fn());
     }
+  }
+
+  /**
+   * Turns the thrown cube's velocity a little each step so its heading
+   * follows its wobble (slideWobble.ts). Only the cube being thrown wobbles,
+   * and only until it stops or leaves the ice; turning the velocity keeps
+   * its speed, so the wobble never changes how far a throw goes.
+   */
+  private stepSlideWobble(dt: number) {
+    const cube = this.phase === 'sliding' ? this.liveCube : null;
+    if (!cube || cube.state !== 'live') {
+      if (this.phase !== 'sliding') this.slide = null;
+      return;
+    }
+    if (this.slide?.cubeId !== cube.id) {
+      this.slide = {
+        cubeId: cube.id,
+        wobble: drawSlideWobble(this.slideRandom),
+        travelled: 0,
+        heading: 0,
+      };
+    }
+    const slide = this.slide;
+    const velocity = cube.body.getLinearVelocity();
+    const speed = Math.hypot(velocity.x, velocity.y);
+    slide.travelled += speed * dt;
+    const heading = slideHeading(slide.wobble, slide.travelled);
+    const turn = heading - slide.heading;
+    slide.heading = heading;
+    // With forward as -Y, a positive turn heads towards +X.
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    cube.body.setLinearVelocity(
+      Vec2(
+        velocity.x * cos - velocity.y * sin,
+        velocity.x * sin + velocity.y * cos
+      )
+    );
   }
 
   private boardIsStill() {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { seededRandom } from '../bumpers';
 import { dispensers, halfWidth, yIceFar, yIceNear } from '../config';
 import type { Cube, EngineEvent, Phase } from '../engine';
 import { GameEngine } from '../engine';
@@ -47,6 +48,8 @@ const classicWithoutBumpers: GameMode = { ...classicMode, bumpers: 0 };
 
 function newMatch(mode: GameMode = classicWithoutBumpers) {
   const engine = new GameEngine();
+  // A fixed wobble, so every run throws the same way (D-32).
+  engine.slideRandom = seededRandom(1);
   const events: EngineEvent[] = [];
   engine.subscribe((ev) => events.push(ev));
   engine.startMatch(mode);
@@ -427,6 +430,8 @@ describe('game modes', () => {
 
   it('plays the default mode when no mode is given', () => {
     const engine = new GameEngine();
+    // A fixed wobble, so every run throws the same way (D-32).
+    engine.slideRandom = seededRandom(1);
     engine.startMatch();
     expect(engine.mode).toEqual(defaultMode);
     expect(defaultMode).toBe(classicMode);

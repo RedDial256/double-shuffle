@@ -85,6 +85,18 @@ export const config = {
   /** Room left between a bumper and the side walls. */
   bumperWallGap: 1,
 
+  // Wobble of a thrown cube (slideWobble.ts, D-32)
+  /** Half-angle of the cone the thrown cube stays in, in degrees. */
+  slideSpreadDeg: 4,
+  /** Share of the cone the slow drift to one side can use; the wiggle gets the rest. */
+  slideDriftShare: 0.6,
+  /** Blocks of slide before the drift reaches its full angle. */
+  slideDriftRampBlocks: 4,
+  /** Widest the wiggle swings, side to side, in blocks. */
+  slideWiggleBlocks: 0.5,
+  slideLongWavelengthBlocks: { min: 5, max: 8 },
+  slideShortWavelengthBlocks: { min: 2.5, max: 3.5 },
+
   // Timings (seconds)
   maxSlideSeconds: 25,
   resolveDelay: 0.9,

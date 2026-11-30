@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { seededRandom } from '../bumpers';
 import { config, yIceFar } from '../config';
 import type { Phase } from '../engine';
 import { GameEngine } from '../engine';
@@ -120,6 +121,8 @@ describe('round break', () => {
 
   it('keeps the summary up for roundBreakDelay, then starts the next round', () => {
     const engine = new GameEngine();
+    // A fixed wobble, so every run throws the same way (D-32).
+    engine.slideRandom = seededRandom(1);
     engine.startMatch(classicWithoutBumpers);
     playRound(engine);
     expect(engine.lastResultRound).toBe(1);
@@ -140,6 +143,8 @@ describe('round break', () => {
 
   it('starts the next round early on nextRound()', () => {
     const engine = new GameEngine();
+    // A fixed wobble, so every run throws the same way (D-32).
+    engine.slideRandom = seededRandom(1);
     engine.startMatch(classicWithoutBumpers);
     playRound(engine);
     engine.nextRound();
@@ -155,6 +160,8 @@ describe('round break', () => {
 
   it('ignores nextRound() outside the round break', () => {
     const engine = new GameEngine();
+    // A fixed wobble, so every run throws the same way (D-32).
+    engine.slideRandom = seededRandom(1);
     engine.startMatch(classicWithoutBumpers);
     const id = engine.liveCube!.id;
     engine.nextRound();

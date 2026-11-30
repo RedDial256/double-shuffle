@@ -568,3 +568,33 @@ in 0.2.0, as an option per mode, because the original has them.
   level above the rink.
 
 The counts, lifetimes and delay are a first guess for the M2 playtests.
+
+## D-32 — The thrown cube wobbles inside a cone
+
+A throw went dead straight along the aim line, so the same throw always
+landed in the same place. In the Minecraft original a sliding block wobbles
+off its line. The user asked for that, with a small cone in the aim preview
+showing how far a throw can stray (#82).
+
+* **Bounded, not random noise.** Each throw draws a wobble
+  (`slideWobble.ts`): a slow drift to one side plus a wiggle of two waves.
+  Together they set the cube's sideways offset at every distance along the
+  aim, and that offset never leaves a cone of `slideSpreadDeg` (4°) either
+  side. At the far end of the ice that is about 2.5 blocks either way.
+* **Heading, not speed.** The engine turns the thrown cube's velocity each
+  step so its heading follows the slope of the offset. Turning keeps the
+  speed, so the wobble changes where a throw goes sideways, never how far.
+* **Only the thrown cube, only while it slides.** Cubes it knocks, and cubes
+  pushed by a blast, move as before. The wobble keeps running after a bounce
+  off a wall or a cube, but those bounces can push the cube out of the cone.
+* **Builds up gradually.** The drift ramps in over the first blocks and the
+  wiggle is capped (`slideWiggleBlocks`), so the cube leaves on the aimed
+  line and doesn't zig-zag far away.
+* **The preview shows the cone.** A faint wedge in the team colour around the
+  dashed aim line, reaching as far as the line, with two fixed example
+  slides inside it. The real wobble is drawn only at the throw, so the
+  preview never gives it away.
+* **Repeatable in tests.** The engine draws the wobble from `slideRandom`,
+  which tests seed, as `bumperRandom` does for bumpers.
+
+The angle and wiggle size are a first guess for the M2 playtests.

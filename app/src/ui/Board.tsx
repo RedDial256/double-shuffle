@@ -8,7 +8,9 @@ import {
   DashPathEffect,
   Group,
   Line,
+  Path,
   Rect,
+  Skia,
   vec,
 } from '@shopify/react-native-skia';
 import type { SharedValue } from 'react-native-reanimated';
@@ -20,6 +22,7 @@ import {
   dispensers,
   farBandBoundaries,
   halfWidth,
+  iceLength,
   nearBandBoundaries,
   yBoardEnd,
   yIceFar,
@@ -28,6 +31,7 @@ import {
   yViewTop,
 } from '../game/config';
 import type { GameEngine } from '../game/engine';
+import { slidePath, spreadAngle } from '../game/slideWobble';
 import { colors, opacity as opacityLevels } from '../theme';
 
 import { spriteSlots } from './spriteSlots';
@@ -513,6 +517,77 @@ function ChargeSprite({
   );
 }
 
+/** Blocks between the points of a sample path in the aim preview. */
+const SAMPLE_PATH_STEP = 0.25;
+/**
+ * Two example slides drawn inside the spread cone, one drifting each way, so
+ * the preview shows how a throw wanders and not only how far (D-32). Fixed
+ * on purpose: the real wobble is only drawn when the cube is thrown.
+ */
+const SAMPLE_SLIDES = [
+  {
+    drift: -0.7,
+    longWavelength: 6,
+    longPhase: 0.6,
+    shortWavelength: 2.8,
+    shortPhase: 2.1,
+  },
+  {
+    drift: 0.55,
+    longWavelength: 7,
+    longPhase: 3.9,
+    shortWavelength: 3.2,
+    shortPhase: 0.4,
+  },
+].map((wobble) =>
+  slidePath(wobble, iceLength() + config.band, SAMPLE_PATH_STEP)
+);
+const SPREAD_TANGENT = Math.tan(spreadAngle());
+
+/**
+ * The cone the thrown cube stays in, and sample slides inside it, both laid
+ * along the aim line from `aim` ([active, originX, originY, tipX, tipY,
+ * power]).
+ */
+function useSpreadPaths(aim: SharedValue<number[]>) {
+  const cone = useDerivedValue(() => {
+    const [, originX, originY, tipX, tipY] = aim.value;
+    const builder = Skia.PathBuilder.Make();
+    const reach = Math.hypot(tipX - originX, tipY - originY);
+    if (reach < SAMPLE_PATH_STEP) return builder.detach();
+    // Right of the aim: +X on a straight throw, as in slideWobble.ts.
+    const rightX = -(tipY - originY) / reach;
+    const rightY = (tipX - originX) / reach;
+    const spread = reach * SPREAD_TANGENT;
+    builder.moveTo(originX, originY);
+    builder.lineTo(tipX + rightX * spread, tipY + rightY * spread);
+    builder.lineTo(tipX - rightX * spread, tipY - rightY * spread);
+    builder.close();
+    return builder.detach();
+  });
+  const samples = useDerivedValue(() => {
+    const [, originX, originY, tipX, tipY] = aim.value;
+    const builder = Skia.PathBuilder.Make();
+    const reach = Math.hypot(tipX - originX, tipY - originY);
+    if (reach < SAMPLE_PATH_STEP) return builder.detach();
+    const forwardX = (tipX - originX) / reach;
+    const forwardY = (tipY - originY) / reach;
+    for (const points of SAMPLE_SLIDES) {
+      for (let index = 0; index < points.length; index += 2) {
+        const along = points[index];
+        if (along > reach) break;
+        const across = points[index + 1];
+        const pointX = originX + forwardX * along - forwardY * across;
+        const pointY = originY + forwardY * along + forwardX * across;
+        if (index === 0) builder.moveTo(pointX, pointY);
+        else builder.lineTo(pointX, pointY);
+      }
+    }
+    return builder.detach();
+  });
+  return { cone, samples };
+}
+
 function AimOverlay({
   aim,
   team,
@@ -524,8 +599,26 @@ function AimOverlay({
   const p1 = useDerivedValue(() => vec(aim.value[1], aim.value[2]));
   const p2 = useDerivedValue(() => vec(aim.value[3], aim.value[4]));
   const opacity = useDerivedValue(() => aim.value[0]);
+  const { cone, samples } = useSpreadPaths(aim);
   return (
     <Group opacity={opacity}>
+      <Path path={cone} color={color} opacity={opacityLevels.faint} />
+      <Path
+        path={cone}
+        color={color}
+        opacity={opacityLevels.dimmed}
+        style="stroke"
+        strokeWidth={0.06}
+      />
+      <Path
+        path={samples}
+        color={color}
+        opacity={opacityLevels.dimmed}
+        style="stroke"
+        strokeWidth={0.1}
+        strokeJoin="round"
+        strokeCap="round"
+      />
       <Line p1={p1} p2={p2} color={color} style="stroke" strokeWidth={0.12}>
         <DashPathEffect intervals={[0.4, 0.3]} />
       </Line>

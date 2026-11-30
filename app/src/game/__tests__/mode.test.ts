@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { seededRandom } from '../bumpers';
 import { GameEngine } from '../engine';
 import {
   chaoticMode,
@@ -44,6 +45,8 @@ describe('presets', () => {
   it('starts an engine match with each preset', () => {
     for (const mode of presetModes) {
       const engine = new GameEngine();
+      // A fixed wobble, so every run throws the same way (D-32).
+      engine.slideRandom = seededRandom(1);
       engine.startMatch(mode);
       expect(engine.shotsLeft).toEqual([
         mode.cubesPerRound,

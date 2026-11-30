@@ -50,6 +50,8 @@ function runFor(
 
 function seededEngine(mode: Readonly<GameMode>, seed: number) {
   const engine = new GameEngine();
+  // A fixed wobble, so every run throws the same way (D-32).
+  engine.slideRandom = seededRandom(1);
   engine.bumperRandom = seededRandom(seed);
   engine.startMatch(mode);
   return engine;

@@ -37,8 +37,9 @@ Random bumpers moved into v1 and 0.2.0 at the user's request (D-31).
 ## Where we are
 
 The React Native port covers the Original rules (D-01 to D-16), with unit
-tests for scoring and the engine, plus presets, a Custom mode and random
-bumpers that come and go on the ice (D-31). The framework-free engine lives in
+tests for scoring and the engine, plus presets, a Custom mode, random
+bumpers that come and go on the ice (D-31) and a thrown cube that wobbles
+inside a cone shown in the aim preview (D-32). The framework-free engine lives in
 `app/src/game`, and the Skia board and HUD in `app/src/ui`. ESLint, Prettier,
 commitlint, release-please and the rnsec security audit are set up.
 
@@ -128,8 +129,9 @@ Part of 0.2.0, after M3.
   gesture-handler, with a readable power indicator and a clear "ready to
   throw" state. Cube material starts from concrete in the original.
 * Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
-  `windBlastImpulse`, `aimDragFullPowerPx`, `cubeBounce`, `wallBounce`, and
-  the bumper counts, lifetimes and spawn delay (D-31).
+  `windBlastImpulse`, `aimDragFullPowerPx`, `cubeBounce`, `wallBounce`, the
+  bumper counts, lifetimes and spawn delay (D-31), and the slide wobble's
+  `slideSpreadDeg` and `slideWiggleBlocks` (D-32).
 * Automatic internal deploys in place (see Deploys), so playtests use real
   builds.
 * At least 5 two-player playtest sessions, with findings logged in

@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { seededRandom } from '../bumpers';
 import { GameEngine } from '../engine';
 
 const DT = 1 / 60;
@@ -7,6 +8,8 @@ const DT = 1 / 60;
 describe('pausing', () => {
   it('freezes a sliding cube and resumes from the same spot', () => {
     const engine = new GameEngine();
+    // A fixed wobble, so every run throws the same way (D-32).
+    engine.slideRandom = seededRandom(1);
     engine.startMatch();
     const cube = engine.liveCube!;
     engine.launch(0, -1, 0.8);
@@ -25,6 +28,8 @@ describe('pausing', () => {
 
   it('holds the between-throw timer while paused', () => {
     const engine = new GameEngine();
+    // A fixed wobble, so every run throws the same way (D-32).
+    engine.slideRandom = seededRandom(1);
     engine.startMatch();
     engine.launch(0, -1, 0.5);
     for (
