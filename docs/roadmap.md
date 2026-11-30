@@ -120,9 +120,6 @@ Part of 0.2.0, after M3.
 
 * Measure performance on a mid-range Android phone. Below 60 fps, move the
   loop to Reanimated's `useFrameCallback` or cut per-frame allocations.
-* Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
-  `windBlastImpulse`, the `throwPull*` settings, the hit-point numbers, `cubeBounce`,
-  `wallBounce`, and the bumper counts, lifetimes and spawn delay (D-31).
 * Automatic internal deploys in place (see Deploys), so playtests use real
   builds.
 * At least 5 two-player playtest sessions, with findings logged in

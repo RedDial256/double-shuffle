@@ -658,3 +658,29 @@ preview showing how far a throw can stray (#82).
 
 The standard deviation is a first guess for the M2 playtests, and belongs on
 the debug panel with the other physics numbers.
+
+## D-34 — A physics tuning panel in development builds
+
+Playtests need to try numbers without a rebuild (#17).
+
+* **Where.** Pause has a **Tune physics** entry in development builds only
+  (`__DEV__`). It opens `/tuning` as a modal over the paused match.
+* **What.** One row per knob, with − and + buttons that move it by a fixed
+  step within a range: ice drag, top launch speed, wind charge speed, wind
+  blast push, the full-power pull for the stick and for board aim, the edge
+  hit turn, the top hit's extra drag, the bottom hit's skim, cube and wall
+  bounce, the bumper count, and the shortest and longest bumper lifetime and
+  spawn delay. The knobs live in `src/game/tuning.ts`.
+* **How long a change lasts.** Knobs on `config` change it in place and last
+  until the app reloads. The wind blast push and the bumper count belong to
+  the match's mode, so they swap in a copy of it and last until a new match
+  starts from the menu; the presets are never touched. Bounce is applied to
+  the walls and the cubes already on the board at once
+  (`engine.refreshMaterials()`). Nothing is saved.
+* **Getting values out.** Changed rows turn the accent colour. **Share
+  values** sends every value as `file: key = value` lines, changed ones
+  marked with `*`, through the system share sheet, so they can go into an
+  issue and back into `config.ts` or `mode.ts`. **Reset all** puts back what
+  the panel changed.
+* The share sheet avoids adding a clipboard dependency for a development
+  tool.
