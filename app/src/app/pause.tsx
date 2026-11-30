@@ -37,7 +37,12 @@ export default function PauseScreen() {
             router.back();
           }}
         />
-        <MenuButton label="Rules" onPress={() => router.push('/rules')} />
+        <MenuButton
+          label="Rules"
+          onPress={() =>
+            router.push({ pathname: '/rules', params: { from: 'pause' } })
+          }
+        />
         <MenuButton
           label="Quit to Home"
           accessibilityHint="Ends the current match"
