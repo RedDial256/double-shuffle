@@ -58,9 +58,9 @@ export const config = {
   windTriggerDistance: 0.75,
 
   // Random bumpers (bumpers.ts, D-31)
-  /** Radius of a bumper, in blocks. */
-  bumperRadius: 0.6,
-  /** Bounce off a bumper: concrete, like the cubes. */
+  /** Half the side of a bumper, in blocks: a whole block of ice. */
+  bumperHalfSize: 0.5,
+  /** Bounce off a bumper: a block of ice, as lively as the cubes. */
   bumperBounce: 0.6,
   /** Room left between two bumpers, so a cube can pass between them. */
   bumperGap: 1.2,

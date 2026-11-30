@@ -463,11 +463,14 @@ in 0.2.0, as an option per mode, because the original has them.
 * **The neutral zone only.** Bumpers sit on the plain ice between the two
   ends, clear of the dividers, the scoring bands and the side walls, so they
   change the way through but never the score of a cube that has stopped.
-* **Static concrete posts.** Each is a fixed circle body that bounces cubes
-  like a wall (`bumperBounce` 0.6). Wind charges and blasts pass through
-  them. A bumper grows in and shrinks away over 0.35 s, so a player sees it
-  arrive and leave; the body is there for its whole life.
-* **Original art.** A grey concrete post seen from above, with a lit top and
-  a brass rim.
+* **Raised blocks of ice.** As in the original, a bumper is a block of the
+  rink's own ice that rises one level: a square the size of a cube, fixed in
+  place, that bounces cubes off its flat faces (`bumperBounce` 0.6). Wind
+  charges and blasts pass through them. A bumper grows in and shrinks away
+  over 0.35 s, so a player sees it arrive and leave; the body is there for its
+  whole life.
+* **Original art.** A paler blue square than the ice, lit along its top and
+  left edges, with a soft shadow to the bottom right to show it stands a
+  level above the rink.
 
 The counts, lifetimes and delay are a first guess for the M2 playtests.

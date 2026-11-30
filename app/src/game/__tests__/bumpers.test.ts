@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import type { Bumper } from '../bumpers';
 import {
   bumperArea,
+  bumperReach,
   bumperScale,
   findBumperSpot,
   seededRandom,
@@ -59,14 +60,16 @@ describe('finding a spot for a bumper', () => {
     const random = seededRandom(1);
     for (let attempt = 0; attempt < 500; attempt++) {
       const spot = findBumperSpot(random)!;
-      const top = spot.y - config.bumperRadius;
-      const bottom = spot.y + config.bumperRadius;
+      const top = spot.y - config.bumperHalfSize;
+      const bottom = spot.y + config.bumperHalfSize;
       expect(top).toBeGreaterThan(neutralFar + config.divider / 2);
       expect(bottom).toBeLessThan(neutralNear - config.divider / 2);
       expect(bottom).toBeLessThan(yIceNear());
       expect(isOnDivider(top)).toBe(false);
       expect(isOnDivider(bottom)).toBe(false);
-      expect(Math.abs(spot.x) + config.bumperRadius).toBeLessThan(halfWidth());
+      expect(Math.abs(spot.x) + config.bumperHalfSize).toBeLessThan(
+        halfWidth()
+      );
     }
   });
 
@@ -85,7 +88,7 @@ describe('finding a spot for a bumper', () => {
       const gap =
         Math.hypot(spot.x - cube.x, spot.y - cube.y) -
         cube.reach -
-        config.bumperRadius;
+        bumperReach(config.bumperHalfSize);
       expect(gap).toBeGreaterThanOrEqual(config.bumperCubeClearance);
     }
   });
@@ -116,7 +119,7 @@ describe('bumperScale', () => {
     id: 0,
     x: 0,
     y: 0,
-    radius: config.bumperRadius,
+    halfSize: config.bumperHalfSize,
     age,
     lifetime: 5,
   });
@@ -180,7 +183,7 @@ describe('bumpers in a match', () => {
           const gap =
             Math.hypot(bumper.x - cube.x, bumper.y - cube.y) -
             CUBE_REACH -
-            bumper.radius;
+            bumperReach(bumper.halfSize);
           expect(gap).toBeGreaterThanOrEqual(config.bumperCubeClearance);
         }
       }
@@ -210,19 +213,27 @@ describe('bumpers in a match', () => {
     }
   });
 
-  it('deflects a cube thrown straight at a bumper', () => {
+  it('stops a cube thrown straight at a bumper', () => {
     const engine = seededEngine(classicMode, 11);
     runFor(engine, 0.1);
-    // Line up just off-centre of a bumper and keep it there for the throw.
-    const target = engine.bumpers[0];
+    // Line up with the nearest bumper and keep it there for the throw.
+    const target = [...engine.bumpers].sort(
+      (first, second) => second.y - first.y
+    )[0];
     target.lifetime = 1000;
-    engine.placeCubeAtX(target.x + 0.3);
-    const cube = engine.liveCube!;
-    const startX = cube.x;
-    engine.launch(0, -1, 0.8);
-    runWhile(engine, (game) => game.phase === 'sliding');
-    // Without the bumper it would go straight; the bounce pushes it sideways.
-    expect(Math.abs(cube.x - startX)).toBeGreaterThan(0.5);
+    const throwAt = (game: GameEngine) => {
+      game.placeCubeAtX(target.x);
+      const cube = game.liveCube!;
+      game.launch(0, -1, 0.8);
+      runWhile(game, (state) => state.phase === 'sliding');
+      return cube;
+    };
+    // Without bumpers the same throw slides past the bumper's spot.
+    const freeCube = throwAt(seededEngine(customMode({ bumpers: 0 }), 11));
+    expect(freeCube.y).toBeLessThan(target.y - target.halfSize);
+    // With it, the cube bounces off its near face and stays short of it.
+    const blockedCube = throwAt(engine);
+    expect(blockedCube.y).toBeGreaterThan(target.y + target.halfSize);
   });
 
   it('lets wind charges pass through bumpers', () => {
@@ -236,7 +247,7 @@ describe('bumpers in a match', () => {
     // Step until the charge has crossed the bumper's x without exploding.
     runWhile(
       engine,
-      () => !charge.exploded && charge.x < bumper.x + bumper.radius,
+      () => !charge.exploded && charge.x < bumper.x + bumper.halfSize,
       5
     );
     if (charge.exploded) {
@@ -248,7 +259,7 @@ describe('bumpers in a match', () => {
       );
       expect(nearCube).toBe(true);
     } else {
-      expect(charge.x).toBeGreaterThanOrEqual(bumper.x + bumper.radius);
+      expect(charge.x).toBeGreaterThanOrEqual(bumper.x + bumper.halfSize);
     }
   });
 });

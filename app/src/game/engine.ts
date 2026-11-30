@@ -6,10 +6,10 @@
  * methods, calls `update(dt)` every frame and reads the public state.
  */
 import type { Body } from 'planck';
-import { Box, Circle, Vec2, World } from 'planck';
+import { Box, Vec2, World } from 'planck';
 
 import type { Bumper } from './bumpers';
-import { drawSeconds, findBumperSpot } from './bumpers';
+import { bumperReach, drawSeconds, findBumperSpot } from './bumpers';
 import {
   config,
   dampAt,
@@ -312,7 +312,7 @@ export class GameEngine {
     const bumpers = this.bumpers.map((bumper) => ({
       x: bumper.x,
       y: bumper.y,
-      reach: bumper.radius,
+      reach: bumperReach(bumper.halfSize),
       clearance: config.bumperGap,
     }));
     const spot = findBumperSpot(this.bumperRandom, [...cubes, ...bumpers]);
@@ -320,7 +320,7 @@ export class GameEngine {
     const bumper: Bumper = {
       id: this.nextId++,
       ...spot,
-      radius: config.bumperRadius,
+      halfSize: config.bumperHalfSize,
       age: 0,
       lifetime: drawSeconds(config.bumperLifetimeSeconds, this.bumperRandom),
     };
@@ -329,7 +329,7 @@ export class GameEngine {
       position: Vec2(bumper.x, bumper.y),
     });
     body.createFixture({
-      shape: new Circle(bumper.radius),
+      shape: new Box(bumper.halfSize, bumper.halfSize),
       friction: 0,
       restitution: config.bumperBounce,
     });

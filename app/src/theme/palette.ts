@@ -9,6 +9,8 @@ export const palette = {
   blackAlpha73: '#000000bb',
   /** Black at 80% opacity. */
   blackAlpha80: '#000000cc',
+  /** Black at 22% opacity. */
+  blackAlpha22: '#00000038',
   blue500: '#3a7ad9',
   brown400: '#8a5a2b',
   brown900: '#3b2a20',
@@ -17,6 +19,7 @@ export const palette = {
   gold200: '#f5d76e',
   gold400: '#e0b23f',
   grey500: '#9c9c97',
+  ice50: '#dcebfa',
   ice100: '#bed7f2',
   ice200: '#aecbee',
   ice300: '#9ebfe9',
@@ -24,8 +27,6 @@ export const palette = {
   navy700: '#2e3a55',
   red500: '#d8452f',
   slate300: '#9aa3b5',
-  stone300: '#c2c6cc',
-  stone600: '#666b73',
   slate500: '#5a6070',
   slate800: '#2a2f3a',
   slate950: '#14171f',

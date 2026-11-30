@@ -104,7 +104,12 @@ export function Board({ engine }: Props) {
       for (let slotIndex = 0; slotIndex < frameSlots.bumpers; slotIndex++) {
         const bumper = engine.bumpers[slotIndex];
         if (bumper) {
-          out.push(bumper.x, bumper.y, bumper.radius * bumperScale(bumper), 1);
+          out.push(
+            bumper.x,
+            bumper.y,
+            bumper.halfSize * bumperScale(bumper),
+            1
+          );
         } else out.push(0, 0, 0, 0);
       }
       frame.value = out;
@@ -353,7 +358,16 @@ function CubeSprite({
   );
 }
 
-/** A concrete post seen from above, with a brass rim and a lit top. */
+/** How far a bumper's shadow falls, as a share of its half size. */
+const BUMPER_SHADOW_SHIFT = 0.35;
+/** Width of the lit top and left edges, as a share of the half size. */
+const BUMPER_HIGHLIGHT_WIDTH = 0.18;
+
+/**
+ * A block of ice raised a level above the rink, seen from above: a pale
+ * square lit from the top left, with its shadow falling to the bottom right.
+ * Drawn as a unit square from -1 to 1, scaled to the block's half size.
+ */
 function BumperSprite({
   frame,
   offset,
@@ -362,34 +376,44 @@ function BumperSprite({
   /** Where this bumper's values start in `frame`, after cubes and charges. */
   offset: number;
 }) {
-  const center = useDerivedValue(() =>
-    vec(frame.value[offset] ?? 0, frame.value[offset + 1] ?? 0)
-  );
-  const radius = useDerivedValue(() => frame.value[offset + 2] ?? 0);
-  const topCenter = useDerivedValue(() => {
-    const bumperRadius = frame.value[offset + 2] ?? 0;
-    return vec(
-      (frame.value[offset] ?? 0) - bumperRadius * 0.2,
-      (frame.value[offset + 1] ?? 0) - bumperRadius * 0.2
-    );
-  });
-  const topRadius = useDerivedValue(
-    () => (frame.value[offset + 2] ?? 0) * 0.45
-  );
-  const rimRadius = useDerivedValue(() =>
-    Math.max(0, (frame.value[offset + 2] ?? 0) - 0.05)
-  );
+  const transform = useDerivedValue(() => [
+    { translateX: frame.value[offset] ?? 0 },
+    { translateY: frame.value[offset + 1] ?? 0 },
+    { scale: frame.value[offset + 2] ?? 0 },
+  ]);
   const opacity = useDerivedValue(() => frame.value[offset + 3] ?? 0);
   return (
-    <Group opacity={opacity}>
-      <Circle c={center} r={radius} color={colors.board.bumper} />
-      <Circle c={topCenter} r={topRadius} color={colors.board.bumperTop} />
-      <Circle
-        c={center}
-        r={rimRadius}
-        color={colors.board.bumperRim}
+    <Group transform={transform} opacity={opacity}>
+      <Rect
+        x={-1 + BUMPER_SHADOW_SHIFT}
+        y={-1 + BUMPER_SHADOW_SHIFT}
+        width={2}
+        height={2}
+        color={colors.board.bumperShadow}
+      />
+      <Rect x={-1} y={-1} width={2} height={2} color={colors.board.bumper} />
+      <Rect
+        x={-1}
+        y={-1}
+        width={2}
+        height={BUMPER_HIGHLIGHT_WIDTH}
+        color={colors.board.bumperHighlight}
+      />
+      <Rect
+        x={-1}
+        y={-1}
+        width={BUMPER_HIGHLIGHT_WIDTH}
+        height={2}
+        color={colors.board.bumperHighlight}
+      />
+      <Rect
+        x={-1}
+        y={-1}
+        width={2}
+        height={2}
+        color={colors.board.bumperEdge}
         style="stroke"
-        strokeWidth={0.1}
+        strokeWidth={0.12}
       />
     </Group>
   );

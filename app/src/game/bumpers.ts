@@ -1,5 +1,6 @@
 /**
- * Random bumpers: round obstacles on the neutral ice that cubes bounce off
+ * Random bumpers: blocks of ice that rise a level out of the neutral ice
+ * for cubes to bounce off
  * (docs/decisions.md D-31). From the start of a match they keep popping up
  * and vanishing, each at a random spot for a random time, whoever's turn it
  * is, so there is no layout to learn.
@@ -13,7 +14,8 @@ export interface Bumper {
   id: number;
   x: number;
   y: number;
-  radius: number;
+  /** Half the side of the square block, in blocks. */
+  halfSize: number;
   /** Seconds since it appeared. */
   age: number;
   /** Seconds it stays on the ice before it vanishes. */
@@ -44,9 +46,9 @@ const PLACEMENT_ATTEMPTS = 60;
  * clear of the dividers on both sides and of the side walls.
  */
 export function bumperArea() {
-  const edgeGap = config.divider / 2 + config.bumperRadius;
+  const edgeGap = config.divider / 2 + config.bumperHalfSize;
   const scoringBandsDepth = config.band * 3;
-  const wallGap = config.bumperWallGap + config.bumperRadius;
+  const wallGap = config.bumperWallGap + config.bumperHalfSize;
   return {
     minX: -halfWidth() + wallGap,
     maxX: halfWidth() - wallGap,
@@ -71,7 +73,8 @@ export function findBumperSpot(
   obstacles: readonly IceObstacle[] = []
 ): { x: number; y: number } | null {
   const area = bumperArea();
-  const radius = config.bumperRadius;
+  // A square block reaches furthest at its corners.
+  const reach = bumperReach(config.bumperHalfSize);
   for (let attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
     const spot = {
       x: area.minX + random() * (area.maxX - area.minX),
@@ -80,12 +83,15 @@ export function findBumperSpot(
     const isFree = obstacles.every(
       (obstacle) =>
         Math.hypot(obstacle.x - spot.x, obstacle.y - spot.y) >=
-        obstacle.reach + radius + obstacle.clearance
+        obstacle.reach + reach + obstacle.clearance
     );
     if (isFree) return spot;
   }
   return null;
 }
+
+/** Distance from a bumper's centre to its corners. */
+export const bumperReach = (halfSize: number) => halfSize * Math.SQRT2;
 
 /**
  * How big a bumper looks, 0 to 1: it grows in when it appears and shrinks
