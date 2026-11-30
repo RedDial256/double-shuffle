@@ -4,6 +4,18 @@ import { StatusBar } from 'expo-status-bar';
 import { colors } from '../theme';
 import { GameEngineProvider } from '../ui/GameEngineContext';
 
+/** A card from Home, a modal when the route was opened from Pause. */
+function pageOrModalFromPause({ route }: { route: { params?: object } }): {
+  presentation: 'modal' | 'card';
+} {
+  return {
+    presentation:
+      (route.params as { from?: string } | undefined)?.from === 'pause'
+        ? 'modal'
+        : 'card',
+  };
+}
+
 export default function RootLayout() {
   return (
     <GameEngineProvider>
@@ -26,20 +38,13 @@ export default function RootLayout() {
           }}
         />
         {/*
-          Rules opens as a page from Home and as a modal from Pause: a page
-          can't be pushed above a modal on iOS, so it says which one it is.
+          Rules and Settings open as pages from Home and as modals from Pause:
+          a page can't be pushed above a modal on iOS, so they say which one
+          they are.
         */}
-        <Stack.Screen
-          name="rules"
-          options={({ route }) => ({
-            presentation:
-              (route.params as { from?: string } | undefined)?.from === 'pause'
-                ? 'modal'
-                : 'card',
-          })}
-        />
+        <Stack.Screen name="rules" options={pageOrModalFromPause} />
         <Stack.Screen name="history" />
-        <Stack.Screen name="settings" />
+        <Stack.Screen name="settings" options={pageOrModalFromPause} />
       </Stack>
     </GameEngineProvider>
   );
