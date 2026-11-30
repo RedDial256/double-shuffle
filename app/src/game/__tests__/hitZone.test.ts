@@ -11,6 +11,9 @@ import {
 } from '../hitZone';
 import { classicMode } from '../mode';
 
+/** Classic without bumpers, so a random bumper can't turn these throws. */
+const classicWithoutBumpers = { ...classicMode, bumpers: 0 };
+
 /** Random source that always returns the middle, so there is no wobble. */
 const steady = () => 0.5;
 const toDegrees = (radians: number) => (radians * 180) / Math.PI;
@@ -83,7 +86,7 @@ describe('shotFromHit', () => {
 function settleAfter(zone: HitZone, power = 0.5) {
   const engine = new GameEngine();
   engine.random = steady;
-  engine.startMatch(classicMode);
+  engine.startMatch(classicWithoutBumpers);
   const cube = engine.liveCube!;
   engine.launch(0, -1, power, zone);
   for (let elapsed = 0; elapsed < 30 && engine.phase === 'sliding';) {
@@ -114,7 +117,7 @@ describe('engine hit zones', () => {
 
   it('keeps the old three-argument launch as a centre hit', () => {
     const engine = new GameEngine();
-    engine.startMatch(classicMode);
+    engine.startMatch(classicWithoutBumpers);
     engine.launch(0, -1, 0.5);
     expect(engine.lastShot?.grip).toBe('standard');
     expect(engine.lastShot?.angle).toBeCloseTo(0);
