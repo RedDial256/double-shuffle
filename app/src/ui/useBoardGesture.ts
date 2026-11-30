@@ -1,0 +1,118 @@
+import { useLayoutEffect, useRef } from 'react';
+
+import { usePanGesture } from 'react-native-gesture-handler';
+
+import { yIceNear } from '../game/config';
+import type { GameEngine } from '../game/engine';
+
+import { type AimDrag, shotFromDrag } from './aimShot';
+import { useSettingsStore } from './settingsStore';
+import { useThrowStore } from './throwStore';
+
+/** How screen pixels map onto the board's world coordinates. */
+export interface BoardTransform {
+  scale: number;
+  ox: number;
+  oy: number;
+  /** Height of the board's touch area in screen pixels. */
+  height: number;
+}
+
+/** A pull-back shorter than this power is a slip, not a throw. */
+const MIN_BOARD_THROW_POWER = 0.02;
+
+type TouchMode = 'none' | 'placing' | 'aiming';
+
+/**
+ * Touch input on the board half of the game screen:
+ *  - while the shooter lines up, a drag on the shooter's platform slides the
+ *    cube along the starting line under the finger. In the stick view a drag
+ *    anywhere on the board does it, since throwing happens in the panel;
+ *  - in the board view, a drag on the ice pulls back from the cube to aim,
+ *    and letting go throws (docs/decisions.md D-30);
+ *  - while a cube slides, a touch fires the wind-charge dispenser nearest it.
+ */
+export function useBoardGesture(engine: GameEngine, transform: BoardTransform) {
+  const transformRef = useRef(transform);
+  // Keep the latest layout for the handlers without rebuilding the gesture.
+  useLayoutEffect(() => {
+    transformRef.current = transform;
+  });
+  const touch = useRef({
+    mode: 'none' as TouchMode,
+    drag: { startX: 0, startY: 0, currentX: 0, currentY: 0 } as AimDrag,
+    roomBelowStartPx: 0,
+  });
+
+  const toWorld = (screenX: number, screenY: number) => {
+    const current = transformRef.current;
+    return {
+      x: (screenX - current.ox) / current.scale,
+      y: (screenY - current.oy) / current.scale,
+    };
+  };
+
+  const currentShot = () =>
+    shotFromDrag(
+      touch.current.drag,
+      transformRef.current.scale,
+      touch.current.roomBelowStartPx
+    );
+
+  return usePanGesture({
+    // Run on the JS thread: the handlers call into the engine.
+    runOnJS: true,
+    minDistance: 0,
+    onBegin: (event) => {
+      const worldPoint = toWorld(event.x, event.y);
+      const current = touch.current;
+      current.mode = 'none';
+      if (engine.phase === 'sliding') {
+        engine.fireWindChargeNear(worldPoint.x, worldPoint.y);
+        return;
+      }
+      if (!engine.canAim()) return;
+      const aimOnBoard = useSettingsStore.getState().throwView === 'board';
+      // Below the starting line is the shooter's own platform: that is for
+      // lining the cube up, not for aiming.
+      if (aimOnBoard && worldPoint.y <= yIceNear()) {
+        current.mode = 'aiming';
+        current.drag = {
+          startX: worldPoint.x,
+          startY: worldPoint.y,
+          currentX: worldPoint.x,
+          currentY: worldPoint.y,
+        };
+        current.roomBelowStartPx = transformRef.current.height - event.y;
+        return;
+      }
+      current.mode = 'placing';
+      engine.placeCubeAtX(worldPoint.x);
+    },
+    onUpdate: (event) => {
+      const current = touch.current;
+      if (current.mode === 'none' || !engine.canAim()) return;
+      const worldPoint = toWorld(event.x, event.y);
+      if (current.mode === 'placing') {
+        engine.placeCubeAtX(worldPoint.x);
+        return;
+      }
+      current.drag.currentX = worldPoint.x;
+      current.drag.currentY = worldPoint.y;
+      const shot = currentShot();
+      useThrowStore.getState().setBoardShot(shot.power > 0 ? shot : null);
+    },
+    onFinalize: (event) => {
+      const current = touch.current;
+      const wasAiming = current.mode === 'aiming';
+      current.mode = 'none';
+      useThrowStore.getState().setBoardShot(null);
+      if (!wasAiming || event.canceled || !engine.canAim()) return;
+      const shot = currentShot();
+      if (shot.power > MIN_BOARD_THROW_POWER) {
+        engine.launch(shot.directionX, shot.directionY, shot.power);
+        useThrowStore.getState().reset();
+      }
+    },
+  });
+}

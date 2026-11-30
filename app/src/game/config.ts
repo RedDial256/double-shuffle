@@ -40,6 +40,17 @@ export const config = {
   // Throw physics (blocks/s)
   launchSpeedMin: px(430),
   launchSpeedMax: px(2220),
+  // Pulling the shuffle stick back in the throw panel (D-30)
+  /** Pull length for full power when the screen has room for it. */
+  throwPullFullPowerPx: 220,
+  /** Full power never needs more than this share of the room below the finger. */
+  throwPullRoomShare: 0.85,
+  /** Shortest full-power pull, so a pull started low isn't twitchy. */
+  throwPullMinFullPowerPx: 60,
+  /** A pull shorter than this doesn't throw. */
+  throwPullDeadZonePx: 12,
+
+  // Aiming on the board instead, by pulling back from the cube (D-30)
   /** Pull length for full power when the screen has room for it. */
   aimDragFullPowerPx: 320,
   /** Full power never needs more than this share of the room below the finger. */
@@ -48,12 +59,27 @@ export const config = {
   aimDragMinFullPowerPx: 96,
   aimMaxAngleDeg: 22,
 
+  // Where the stick hits the cube's face (hitPoint.ts, D-30)
+  /** Turn from a hit on the left or right edge, in degrees. */
+  hitAngleDeg: 6,
+  /** Most a corner hit can wobble the angle, in degrees. */
+  hitJitterAngleDeg: 2.5,
+  /** Most a corner hit can wobble the power, as a share of it. */
+  hitJitterPower: 0.06,
+  /** Ice damping multiplier for a hit on the top edge (a low shot that grips). */
+  lowShotDampScale: 1.3,
+  /** Blocks a hit on the bottom edge (a lifted shot) skims before it grips. */
+  liftedSkimBlocks: 5,
+  /** Linear damping while a lifted shot skims. */
+  liftedSkimDamp: 0.1,
+
   dampIce: 1.02,
   dampDivider: 3.0,
   dampPlatform: 6.0,
   angularDamp: 4.0,
   wallBounce: 0.45,
-  cubeBounce: 0.55,
+  /** Concrete, like the cubes in the original build (D-30). */
+  cubeBounce: 0.6,
   stopSpeed: px(16),
   stopTime: 0.22,
 

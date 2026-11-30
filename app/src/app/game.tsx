@@ -1,20 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, BackHandler, StyleSheet } from 'react-native';
+import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../theme';
+import { colors, spacing } from '../theme';
 import { isAppInForeground } from '../ui/appState';
 import { Board } from '../ui/Board';
 import { useGameEngine } from '../ui/GameEngineContext';
 import { Hud } from '../ui/Hud';
 import { useMatchSetup } from '../ui/matchSetup';
+import { useSettingsStore } from '../ui/settingsStore';
+import { ThrowPanel } from '../ui/ThrowPanel';
+import { ThrowViewToggle } from '../ui/ThrowViewToggle';
+
+/** Shares of the height under the score band for the board and the throw panel. */
+const BOARD_SHARE = 7;
+const PANEL_SHARE = 3;
 
 /** The match itself: the board, the HUD and a way into the Pause menu. */
 export default function GameScreen() {
   const engine = useGameEngine();
   const { selectedMode } = useMatchSetup();
+  const throwView = useSettingsStore((state) => state.throwView);
 
   // Every visit to this screen is a new match, with the mode picked before
   // it. Changing the mode mid-match (not possible today) must not restart.
@@ -57,7 +65,25 @@ export default function GameScreen() {
     <SafeAreaView style={styles.root}>
       <Hud
         engine={engine}
-        board={<Board engine={engine} />}
+        board={
+          <View style={styles.fill}>
+            {throwView === 'stick' ? (
+              <>
+                <View style={styles.board}>
+                  <Board engine={engine} />
+                </View>
+                <View style={styles.throwPanel}>
+                  <ThrowPanel engine={engine} />
+                </View>
+              </>
+            ) : (
+              <Board engine={engine} />
+            )}
+            <View style={styles.toggle}>
+              <ThrowViewToggle />
+            </View>
+          </View>
+        }
         onPause={openPause}
         onQuitToHome={() => router.dismissTo('/')}
       />
@@ -67,4 +93,19 @@ export default function GameScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
+  fill: { flex: 1 },
+  // In the stick view the board takes about 70% under the score band and the
+  // throw panel the rest; aiming on the board, the board fills it all
+  // (docs/decisions.md D-30).
+  board: { flex: BOARD_SHARE },
+  throwPanel: { flex: PANEL_SHARE },
+  // The view toggle floats in the same spot in both views, at the top left
+  // of the throw panel, and outside the touch areas so a press on it is never
+  // taken for a throw.
+  toggle: {
+    position: 'absolute',
+    top: `${(BOARD_SHARE / (BOARD_SHARE + PANEL_SHARE)) * 100}%`,
+    left: spacing.xs,
+    marginTop: spacing.xs,
+  },
 });

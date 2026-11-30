@@ -51,10 +51,6 @@ Open work is tracked as GitHub issues, one milestone per section below.
 * The engine runs on the JS thread from `requestAnimationFrame` and copies a
   new array into a shared value every frame. Fine for now, but it needs
   measuring on a mid-range Android phone.
-* Input uses the Responder system. `react-native-gesture-handler` is
-  installed but unused.
-* `CUBE_SLOTS` is fixed in `Board.tsx`, so changing `cubesPerRound` at
-  runtime breaks rendering.
 * The physics numbers have never been playtested.
 
 ## Decisions
@@ -70,7 +66,7 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 7 | Bundle ID, store name, icon | To investigate | M5 |
 | 8 | Deploys | Decided: automatic internal EAS builds, with room for manual ones. Play internal testing and TestFlight only from M5 | M2 |
 | 9 | Versioning | Decided: automated SemVer with release-please, 0.x → beta → rc → 1.0.0 (D-17) | — |
-| 10 | Throwing from the shooter's point of view (split screen, hit zones on the cube) | Decided: all of it in 0.2.0 (D-23) | — |
+| 10 | Throwing from the shooter's point of view (split screen, hit point on the cube) | Decided: all of it in 0.2.0 (D-23) | — |
 | 11 | Empty space beside the rink on tall screens | Decided: crop the platforms so the rink scales up (D-27) | — |
 
 ## Milestones
@@ -124,14 +120,9 @@ Part of 0.2.0, after M3.
 
 * Measure performance on a mid-range Android phone. Below 60 fps, move the
   loop to Reanimated's `useFrameCallback` or cut per-frame allocations.
-* Throw from the shooter's point of view (D-23): the board on top, a throw
-  panel below with an original shuffle stick, and a 3×3 grid of hit points on
-  the cube that sets direction and how the cube grips the ice. Input moves to
-  gesture-handler, with a readable power indicator and a clear "ready to
-  throw" state. Cube material starts from concrete in the original.
 * Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
-  `windBlastImpulse`, `aimDragFullPowerPx`, `cubeBounce`, `wallBounce`, and
-  the bumper counts, lifetimes and spawn delay (D-31).
+  `windBlastImpulse`, the `throwPull*` settings, the hit-point numbers, `cubeBounce`,
+  `wallBounce`, and the bumper counts, lifetimes and spawn delay (D-31).
 * Automatic internal deploys in place (see Deploys), so playtests use real
   builds.
 * At least 5 two-player playtest sessions, with findings logged in
@@ -295,7 +286,6 @@ rotate, both our own and fan-made.
 ## Next steps
 
 1. Finish M0: typecheck and tests in CI.
-2. 0.2.0: the point-of-view throw with hit zones on the cube.
-3. Then the rest of M2 on top of it: first fps measurement and playtests on a
-   real device.
-4. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
+2. 0.2.0: the rest of M2 on top of the new throw: first fps measurement and
+   playtests on a real device.
+3. Investigate the analytics tool and the bundle ID (decisions 6 and 7).

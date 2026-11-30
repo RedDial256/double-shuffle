@@ -9,6 +9,9 @@ export const palette = {
   blackAlpha73: '#000000bb',
   /** Black at 80% opacity. */
   blackAlpha80: '#000000cc',
+  /** Black at 25% opacity. */
+  blackAlpha25: '#00000040',
+
   /** Black at 22% opacity. */
   blackAlpha22: '#00000038',
   blue500: '#3a7ad9',
