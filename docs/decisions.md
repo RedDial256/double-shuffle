@@ -387,6 +387,9 @@ Routes live in `app/src/app/`: `index` (Home), `game`, `pause`, `rules` and
   swipe-back gesture is off.
 * **Rules is a route** opened from Home or from Pause. The old full-screen
   `Modal` and the in-game Rules button are gone; Pause has a Rules button.
+* **Settings opens from Home or from Pause**, the same way as Rules, so the
+  player can turn sound or haptics off mid-match. The match stays paused
+  underneath.
 * **The entry stays custom** (`index.ts` → `registerApp`). On web, CanvasKit
   has to load before any Skia component is imported, so `registerApp.web.ts`
   loads it and then requires `expo-router/entry`; native requires the entry
