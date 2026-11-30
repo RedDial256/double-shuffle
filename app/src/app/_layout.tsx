@@ -43,6 +43,7 @@ export default function RootLayout() {
           they are.
         */}
         <Stack.Screen name="rules" options={pageOrModalFromPause} />
+        <Stack.Screen name="history" />
         <Stack.Screen name="settings" options={pageOrModalFromPause} />
       </Stack>
     </GameEngineProvider>
