@@ -111,6 +111,12 @@ export const config = {
   /** Room left between a bumper and the side walls. */
   bumperWallGap: 1,
 
+  // Spread of a throw (throwSpread.ts, D-32)
+  /** One standard deviation of the angle a throw strays from the aim, in degrees. */
+  throwSpreadSigmaDeg: 2,
+  /** A throw never strays more than this many standard deviations. */
+  throwSpreadMaxSigmas: 2,
+
   // Timings (seconds)
   maxSlideSeconds: 25,
   resolveDelay: 0.9,

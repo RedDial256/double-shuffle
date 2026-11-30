@@ -37,10 +37,12 @@ Random bumpers moved into v1 and 0.2.0 at the user's request (D-31).
 ## Where we are
 
 The React Native port covers the Original rules (D-01 to D-16), with unit
-tests for scoring and the engine, plus presets, a Custom mode and random
-bumpers that come and go on the ice (D-31). The framework-free engine lives in
-`app/src/game`, and the Skia board and HUD in `app/src/ui`. ESLint, Prettier,
-commitlint, release-please and the rnsec security audit are set up.
+tests for scoring and the engine, plus presets, a Custom mode, random
+bumpers that come and go on the ice (D-31) and throws that stray from the aim
+by a normal amount, inside a cone shown in the aim preview (D-32). The
+framework-free engine lives in `app/src/game`, and the Skia board and HUD in
+`app/src/ui`. ESLint, Prettier, commitlint, release-please and the rnsec
+security audit are set up.
 
 Open work is tracked as GitHub issues, one milestone per section below.
 

@@ -7,6 +7,7 @@ import { classicMode } from '../mode';
 import { describeCubes, formatSigned, summariseRound } from '../roundSummary';
 import type { ScorableCube } from '../scoring';
 import { scoreRound } from '../scoring';
+import { noSpread } from '../throwSpread';
 
 /** Classic without bumpers, so a random bumper can't move a cube. */
 const classicWithoutBumpers = { ...classicMode, bumpers: 0 };
@@ -120,6 +121,8 @@ describe('round break', () => {
 
   it('keeps the summary up for roundBreakDelay, then starts the next round', () => {
     const engine = new GameEngine();
+    // Throws go exactly where they are aimed (D-32).
+    engine.spreadRandom = noSpread;
     engine.startMatch(classicWithoutBumpers);
     playRound(engine);
     expect(engine.lastResultRound).toBe(1);
@@ -140,6 +143,8 @@ describe('round break', () => {
 
   it('starts the next round early on nextRound()', () => {
     const engine = new GameEngine();
+    // Throws go exactly where they are aimed (D-32).
+    engine.spreadRandom = noSpread;
     engine.startMatch(classicWithoutBumpers);
     playRound(engine);
     engine.nextRound();
@@ -155,6 +160,8 @@ describe('round break', () => {
 
   it('ignores nextRound() outside the round break', () => {
     const engine = new GameEngine();
+    // Throws go exactly where they are aimed (D-32).
+    engine.spreadRandom = noSpread;
     engine.startMatch(classicWithoutBumpers);
     const id = engine.liveCube!.id;
     engine.nextRound();

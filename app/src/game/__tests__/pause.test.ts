@@ -1,12 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { GameEngine } from '../engine';
+import { noSpread } from '../throwSpread';
 
 const DT = 1 / 60;
 
 describe('pausing', () => {
   it('freezes a sliding cube and resumes from the same spot', () => {
     const engine = new GameEngine();
+    // Throws go exactly where they are aimed (D-32).
+    engine.spreadRandom = noSpread;
     engine.startMatch();
     const cube = engine.liveCube!;
     engine.launch(0, -1, 0.8);
@@ -25,6 +28,8 @@ describe('pausing', () => {
 
   it('holds the between-throw timer while paused', () => {
     const engine = new GameEngine();
+    // Throws go exactly where they are aimed (D-32).
+    engine.spreadRandom = noSpread;
     engine.startMatch();
     engine.launch(0, -1, 0.5);
     for (

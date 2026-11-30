@@ -35,6 +35,7 @@ import type { GameMode } from './mode';
 import { defaultMode } from './mode';
 import type { CubeState, RoundResult } from './scoring';
 import { scoreRound } from './scoring';
+import { drawThrowDeviation } from './throwSpread';
 
 export type Phase =
   'aiming' | 'sliding' | 'resolving' | 'round_break' | 'game_over';
@@ -106,6 +107,13 @@ export class GameEngine {
   bumperRandom: () => number = Math.random;
   /** The bumpers on the ice right now, never any in a mode without them. */
   bumpers: Bumper[] = [];
+  /**
+   * Random numbers for how far each throw strays from the aim; tests
+   * replace it to make a throw repeatable (D-32).
+   */
+  spreadRandom: () => number = Math.random;
+  /** Angle the last throw strayed from the aim, in radians (D-32). */
+  lastDeviation = 0;
   cubes: Cube[] = [];
   charges: WindCharge[] = [];
   liveCube: Cube | null = null;
@@ -122,6 +130,8 @@ export class GameEngine {
 
   private world: World;
   private bumperBodies = new Map<number, Body>();
+  /** Id of the last cube whose throw has been given its spread. */
+  private spreadCubeId = -1;
   /** Clock time when the next bumper may appear. */
   private nextBumperAt = 0;
   private nextId = 0;
@@ -675,6 +685,8 @@ export class GameEngine {
 
   private step(dt: number) {
     this.clock += dt;
+    // Before the physics step, so the cube leaves the line on its new heading.
+    this.applyThrowSpread();
     this.world.step(dt, 8, 3);
     for (const cube of this.cubes) {
       if (this.isOnBoard(cube)) this.sync(cube);
@@ -699,6 +711,31 @@ export class GameEngine {
       this.timers = this.timers.filter((timer) => timer.at > this.clock);
       due.forEach((timer) => timer.fn());
     }
+  }
+
+  /**
+   * Turns a throw off its aim once, as it leaves the stick, by an angle
+   * drawn from a normal distribution (throwSpread.ts). From then on the cube
+   * goes straight until something hits it.
+   */
+  private applyThrowSpread() {
+    const cube = this.phase === 'sliding' ? this.liveCube : null;
+    if (!cube || cube.state !== 'live' || this.spreadCubeId === cube.id) {
+      return;
+    }
+    this.spreadCubeId = cube.id;
+    const deviation = drawThrowDeviation(this.spreadRandom);
+    this.lastDeviation = deviation;
+    const velocity = cube.body.getLinearVelocity();
+    // With forward as -Y, a positive angle turns towards +X.
+    const cos = Math.cos(deviation);
+    const sin = Math.sin(deviation);
+    cube.body.setLinearVelocity(
+      Vec2(
+        velocity.x * cos - velocity.y * sin,
+        velocity.x * sin + velocity.y * cos
+      )
+    );
   }
 
   private boardIsStill() {
