@@ -12,6 +12,7 @@ import {
   presetModes,
   quickMode,
 } from '../mode';
+import { noSpread } from '../throwSpread';
 
 describe('presets', () => {
   it('offers Quick, Classic and Chaotic, with unique ids', () => {
@@ -44,6 +45,8 @@ describe('presets', () => {
   it('starts an engine match with each preset', () => {
     for (const mode of presetModes) {
       const engine = new GameEngine();
+      // Throws go exactly where they are aimed (D-32).
+      engine.spreadRandom = noSpread;
       engine.startMatch(mode);
       expect(engine.shotsLeft).toEqual([
         mode.cubesPerRound,

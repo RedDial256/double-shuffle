@@ -568,3 +568,34 @@ in 0.2.0, as an option per mode, because the original has them.
   level above the rink.
 
 The counts, lifetimes and delay are a first guess for the M2 playtests.
+
+## D-32 — A throw strays from the aim by a normal amount
+
+A throw went exactly where it was aimed, so the same throw always landed in
+the same place. In the Minecraft original a thrown block never quite goes
+where it was aimed. The user asked for that, with a small cone in the aim
+preview showing how far a throw can stray (#82).
+
+* **One deviation, at the throw.** As the cube leaves the stick the engine
+  draws one angle off the aim from a normal distribution
+  (`throwSpread.ts`), and turns the throw by it. From then on the cube goes
+  straight on that heading; only a hit (a wall, a cube, a bumper, a wind
+  blast) changes its course. The first version wobbled the cube all along
+  its slide; the user asked for a fixed course instead.
+* **Normal, clamped.** The standard deviation is `throwSpreadSigmaDeg` (2°),
+  so about two throws in three stray less than 2° and about 95% less than
+  4°. The draw is clamped at `throwSpreadMaxSigmas` (2) standard
+  deviations, so the cone in the preview is a hard limit. At the far end of
+  the ice, 4° is about 2.4 blocks either way.
+* **Direction only.** Turning the velocity keeps the speed, so the spread
+  changes where a throw goes, never how far.
+* **The preview shows the cone.** A faint wedge in the team colour around the
+  dashed aim line, to the 2σ limit, with a denser middle to 1σ where most
+  throws land. It reaches as far as the aim line. The actual angle is drawn
+  only at the throw, so the preview never gives it away.
+* **Repeatable in tests.** The engine draws the angle from `spreadRandom`,
+  which tests seed, as `bumperRandom` does for bumpers. Tests that aim at
+  exact spots use `noSpread`.
+
+The standard deviation is a first guess for the M2 playtests, and belongs on
+the debug panel with the other physics numbers.

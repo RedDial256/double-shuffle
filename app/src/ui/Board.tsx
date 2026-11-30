@@ -8,7 +8,9 @@ import {
   DashPathEffect,
   Group,
   Line,
+  Path,
   Rect,
+  Skia,
   vec,
 } from '@shopify/react-native-skia';
 import type { SharedValue } from 'react-native-reanimated';
@@ -28,6 +30,7 @@ import {
   yViewTop,
 } from '../game/config';
 import type { GameEngine } from '../game/engine';
+import { spreadLimit, spreadSigma } from '../game/throwSpread';
 import { colors, opacity as opacityLevels } from '../theme';
 
 import { spriteSlots } from './spriteSlots';
@@ -513,6 +516,35 @@ function ChargeSprite({
   );
 }
 
+/** Aim lines shorter than this, in blocks, draw no cone. */
+const MIN_CONE_REACH = 0.25;
+/** Half-widths of the cone per block of reach: the hard limit, and 1 σ. */
+const CONE_LIMIT_TANGENT = Math.tan(spreadLimit());
+const CONE_SIGMA_TANGENT = Math.tan(spreadSigma());
+
+/**
+ * A wedge from the cube along the aim line in `aim` ([active, originX,
+ * originY, tipX, tipY, power]), `tangent` blocks wide either side per block
+ * of reach.
+ */
+function useConePath(aim: SharedValue<number[]>, tangent: number) {
+  return useDerivedValue(() => {
+    const [, originX, originY, tipX, tipY] = aim.value;
+    const builder = Skia.PathBuilder.Make();
+    const reach = Math.hypot(tipX - originX, tipY - originY);
+    if (reach < MIN_CONE_REACH) return builder.detach();
+    // Right of the aim: +X on a straight throw, as in throwSpread.ts.
+    const rightX = -(tipY - originY) / reach;
+    const rightY = (tipX - originX) / reach;
+    const spread = reach * tangent;
+    builder.moveTo(originX, originY);
+    builder.lineTo(tipX + rightX * spread, tipY + rightY * spread);
+    builder.lineTo(tipX - rightX * spread, tipY - rightY * spread);
+    builder.close();
+    return builder.detach();
+  });
+}
+
 function AimOverlay({
   aim,
   team,
@@ -524,8 +556,21 @@ function AimOverlay({
   const p1 = useDerivedValue(() => vec(aim.value[1], aim.value[2]));
   const p2 = useDerivedValue(() => vec(aim.value[3], aim.value[4]));
   const opacity = useDerivedValue(() => aim.value[0]);
+  // Where a throw can go (D-32): the whole cone, and a denser middle where
+  // about two throws in three land.
+  const limitCone = useConePath(aim, CONE_LIMIT_TANGENT);
+  const sigmaCone = useConePath(aim, CONE_SIGMA_TANGENT);
   return (
     <Group opacity={opacity}>
+      <Path path={limitCone} color={color} opacity={opacityLevels.faint} />
+      <Path path={sigmaCone} color={color} opacity={opacityLevels.faint} />
+      <Path
+        path={limitCone}
+        color={color}
+        opacity={opacityLevels.dimmed}
+        style="stroke"
+        strokeWidth={0.06}
+      />
       <Line p1={p1} p2={p2} color={color} style="stroke" strokeWidth={0.12}>
         <DashPathEffect intervals={[0.4, 0.3]} />
       </Line>
