@@ -64,7 +64,7 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 7 | Bundle ID, store name, icon | To investigate | M5 |
 | 8 | Deploys | Decided: automatic internal EAS builds, with room for manual ones. Play internal testing and TestFlight only from M5 | M2 |
 | 9 | Versioning | Decided: automated SemVer with release-please, 0.x → beta → rc → 1.0.0 (D-17) | — |
-| 10 | Throwing from the shooter's point of view (split screen, hit zones on the cube) | Decided: all of it in 0.2.0 (D-23) | — |
+| 10 | Throwing from the shooter's point of view (split screen, hit point on the cube) | Decided: all of it in 0.2.0 (D-23) | — |
 | 11 | Empty space beside the rink on tall screens | Decided: crop the platforms so the rink scales up (D-27) | — |
 
 ## Milestones
@@ -119,7 +119,7 @@ Part of 0.2.0, after M3.
 * Measure performance on a mid-range Android phone. Below 60 fps, move the
   loop to Reanimated's `useFrameCallback` or cut per-frame allocations.
 * Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
-  `windBlastImpulse`, `throwSwipeRoomShare`, the hit-zone numbers, `cubeBounce`,
+  `windBlastImpulse`, the `throwPull*` settings, the hit-point numbers, `cubeBounce`,
   `wallBounce`, and the bumper counts, lifetimes and spawn delay (D-31).
 * Automatic internal deploys in place (see Deploys), so playtests use real
   builds.

@@ -537,33 +537,52 @@ shooter's point of view).
 
 * **Layout.** Under the score band, the board takes 70% of the height and the
   throw panel 30%. The panel shows the shooter's cube up close in the team's
-  colour, a 3×3 grid on its face, an original wooden shuffle stick below it,
-  a power bar and a line saying whose turn it is and what to do. It is
-  dimmed while nobody can throw.
-* **Input.** Tap a square on the face to pick the hit, then swipe up anywhere
-  in the panel. The swipe's length sets the power: full power at 75% of the
-  panel's height, never less than 120 px, and nothing below a 12 px dead
-  zone. The stick slides up into the cube as the power builds. Lining up
-  moved to a drag anywhere on the board, and the defender's tap on the board
-  still fires a wind charge. Both use react-native-gesture-handler 3's hook
-  API (`usePanGesture`, `GestureDetector`) on the JS thread, which replaces
-  the Responder-based `useAim` (closes #16). The pull-back throw and its
-  `aimDrag*` settings are gone.
-* **What a hit does** (`src/game/hitZone.ts`, `engine.launch(dx, dy, power,
-  hitZone)`):
-  * Column: a left hit turns the throw 6° right, and a right hit turns it 6°
-    left.
-  * Row: a top hit is a low shot, with 1.3× the ice damping for the whole
-    slide. A bottom hit lifts the cube: it skims the first 5 blocks with
-    almost no damping (0.1), then slides as normal. The game stays 2D, so
-    "height" is friction, not flight.
+  colour, with a 3×3 guide on its face. Below it is an original wooden
+  shuffle stick whose head is a rectangle open at the top, as in the
+  original build, so the cube sits between two prongs. The panel also has a
+  power bar and a line saying whose turn it is and what to do. It is dimmed
+  while nobody can throw.
+* **Input.** A touch on the face, or within 20 px of its top and sides, puts
+  the hit point under the finger, and dragging moves it. Any point counts,
+  not only the nine squares: the user found nine fixed spots restrictive and
+  the squares hard to hit. A touch anywhere else in the panel grabs the
+  stick. Pull it back (down) and let go to throw. The pull's length sets the
+  power: full power at 220 px, or at 85% of the room below the finger when
+  there is less, never under 60 px, and nothing below a 12 px dead zone. The
+  stick lines up under the hit point and slides back with the pull,
+  stopping above the prompt. An earlier version swiped up from anywhere,
+  which players didn't find. Lining up is a drag on the board, and the
+  defender's tap on the board still fires a wind charge. Both use
+  react-native-gesture-handler 3's hook API (`usePanGesture`,
+  `GestureDetector`) on the JS thread, which replaces the Responder-based
+  `useAim` (closes #16).
+* **Board aim.** A button swaps to the earlier pull-back aim on the board,
+  which the user wanted to keep next to the more authentic stick view. It
+  sits at the top left of the panel, or at the bottom left of the board in
+  board aim, outside both touch areas. In board aim the panel is hidden and
+  the board fills the screen. A drag on the ice pulls back from the cube
+  (the `aimDrag*` settings, up to 22° to each side), and a drag on the
+  shooter's platform lines up. The throw is a centre hit. The choice is
+  saved with the settings as `throwView` (`'stick'` or `'board'`).
+* **What a hit does** (`src/game/hitPoint.ts`, `engine.launch(dx, dy, power,
+  hitPoint)`). Each axis runs from -1 to 1, and every effect scales with the
+  distance from the centre:
+  * Across: a hit on the left edge turns the throw 6° right, and one on the
+    right edge 6° left. Halfway out is 3°.
+  * Up and down: a hit on the top edge is a low shot, with 1.3× the ice
+    damping for the whole slide. A hit on the bottom edge lifts the cube: it
+    skims the first 5 blocks with almost no damping (0.1), then slides as
+    normal. The game stays 2D, so "height" is friction, not flight. The
+    label beside the cube calls a hit a third of the way out or more
+    "grips" or "skims".
   * Wobble: up to ±2.5° and ±6% power at a corner, scaling with distance
     from the centre. A centre hit is exact. The engine takes its random
     numbers from `engine.random`, so tests are repeatable.
   * The effect lasts one slide. A cube that settles and is later barged
     slides as normal.
 * **Guide.** While lining up, a dashed line on the board shows the hit's
-  direction. It grows with the swipe's power.
+  direction. It grows with the pull's power. In board aim it follows the
+  pull-back.
 * **Cube material.** `cubeBounce` goes from 0.55 to 0.6, after the concrete
   in the original. Wind blasts are not scaled down (D-28).
 * The numbers are a first guess for the M2 playtests and the debug panel

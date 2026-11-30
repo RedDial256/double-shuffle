@@ -32,6 +32,7 @@ import {
 import type { GameEngine } from '../game/engine';
 import { colors, opacity as opacityLevels } from '../theme';
 
+import { useSettingsStore } from './settingsStore';
 import { spriteSlots } from './spriteSlots';
 import { useThrowStore } from './throwStore';
 import { useBoardGesture } from './useBoardGesture';
@@ -44,8 +45,10 @@ import { useEngineState } from './useEngineState';
  */
 const CUBE_STRIDE = 5;
 const CHARGE_STRIDE = 5;
-/** Length of the guide line before any swipe, in blocks. */
+/** Length of the guide line before any pull, in blocks. */
 const GUIDE_MIN_REACH = 4;
+/** Share of the ice the guide adds at full power. */
+const GUIDE_REACH_SHARE = 0.85;
 /** Radius of a wind charge in flight, in blocks. */
 const BOLT_RADIUS = 0.5;
 /** Per bumper: x, y, half size, alpha. */
@@ -141,21 +144,40 @@ export function Board({ engine }: Props) {
       }
       frame.value = out;
 
-      // While lining up, a guide shows where the chosen hit sends the cube;
-      // it reaches further as the swipe builds power.
+      // While lining up, a guide shows where the throw is heading. In the
+      // stick view it follows the chosen hit and reaches further as the pull
+      // builds power; on the board it follows the pull-back drag.
       const liveCube = engine.liveCube;
       if (engine.phase === 'aiming' && liveCube) {
-        const { hitZone, swipePower } = useThrowStore.getState();
-        const turn = (-hitZone.column * config.hitAngleDeg * Math.PI) / 180;
-        const reach = GUIDE_MIN_REACH + swipePower * iceLength() * 0.85;
-        aim.value = [
-          swipePower > 0 ? 1 : opacityLevels.dimmed,
-          liveCube.x,
-          liveCube.y,
-          liveCube.x + Math.sin(turn) * reach,
-          liveCube.y - Math.cos(turn) * reach,
-          swipePower,
-        ];
+        const { hitPoint, pullPower, boardShot } = useThrowStore.getState();
+        const aimOnBoard = useSettingsStore.getState().throwView === 'board';
+        let guide: number[] = [0, 0, 0, 0, 0, 0];
+        if (aimOnBoard && boardShot) {
+          const reach =
+            GUIDE_MIN_REACH + boardShot.power * iceLength() * GUIDE_REACH_SHARE;
+          guide = [
+            1,
+            liveCube.x,
+            liveCube.y,
+            liveCube.x + boardShot.directionX * reach,
+            liveCube.y + boardShot.directionY * reach,
+            boardShot.power,
+          ];
+        } else if (!aimOnBoard) {
+          const turn =
+            (-hitPoint.horizontal * config.hitAngleDeg * Math.PI) / 180;
+          const reach =
+            GUIDE_MIN_REACH + pullPower * iceLength() * GUIDE_REACH_SHARE;
+          guide = [
+            pullPower > 0 ? 1 : opacityLevels.dimmed,
+            liveCube.x,
+            liveCube.y,
+            liveCube.x + Math.sin(turn) * reach,
+            liveCube.y - Math.cos(turn) * reach,
+            pullPower,
+          ];
+        }
+        aim.value = guide;
       } else if (aim.value[0] !== 0) {
         aim.value = [0, 0, 0, 0, 0, 0];
       }
@@ -165,7 +187,12 @@ export function Board({ engine }: Props) {
     return () => cancelAnimationFrame(raf);
   }, [engine, frame, aim]);
 
-  const gesture = useBoardGesture(engine, { scale, ox, oy });
+  const gesture = useBoardGesture(engine, {
+    scale,
+    ox,
+    oy,
+    height: size.h,
+  });
 
   const onLayout = (event: LayoutChangeEvent) =>
     setSize({

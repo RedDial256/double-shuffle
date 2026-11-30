@@ -46,7 +46,7 @@ export const colors = {
   surface: palette.slate950Alpha93,
   /** The shuffle stick and the cube's face in the throw panel. */
   stick: {
-    /** Lines of the 3×3 hit grid on the cube's face. */
+    /** Lines of the 3×3 guide on the cube's face. */
     grid: palette.blackAlpha25,
     head: palette.brown900,
     shaft: palette.brown400,

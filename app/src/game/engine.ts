@@ -25,7 +25,12 @@ import {
   yIceFar,
   yIceNear,
 } from './config';
-import { centreHit, type HitShot, type HitZone, shotFromHit } from './hitZone';
+import {
+  centreHit,
+  type HitPoint,
+  type HitShot,
+  shotFromHit,
+} from './hitPoint';
 import type { GameMode } from './mode';
 import { defaultMode } from './mode';
 import type { CubeState, RoundResult } from './scoring';
@@ -381,18 +386,17 @@ export class GameEngine {
     this.sync(this.liveCube);
   }
 
-  /** `dx, dy` unit direction, `power` 0..1. */
   /**
    * Throw the live cube. `dx, dy` is the aimed direction (forward is -Y) and
-   * `power` runs from 0 to 1. `hitZone` is where the shuffle stick struck the
+   * `power` runs from 0 to 1. `hitPoint` is where the shuffle stick struck the
    * cube's face: it turns the throw, changes how it grips the ice and adds a
-   * little wobble off centre (hitZone.ts).
+   * little wobble off centre (hitPoint.ts).
    */
   launch(
     dx: number,
     dy: number,
     power: number,
-    hitZone: Readonly<HitZone> = centreHit
+    hitPoint: Readonly<HitPoint> = centreHit
   ) {
     const cube = this.liveCube;
     if (!this.canAim() || !cube) return;
@@ -401,7 +405,7 @@ export class GameEngine {
     cube.state = 'live';
     cube.slowFor = 0;
     const shot = shotFromHit(
-      hitZone,
+      hitPoint,
       Math.max(0, Math.min(1, power)),
       this.random
     );

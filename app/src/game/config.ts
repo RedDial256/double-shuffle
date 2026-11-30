@@ -40,23 +40,35 @@ export const config = {
   // Throw physics (blocks/s)
   launchSpeedMin: px(430),
   launchSpeedMax: px(2220),
-  /** Share of the throw panel's height a swipe covers for full power. */
-  throwSwipeRoomShare: 0.75,
-  /** Never ask for less than this many pixels for full power. */
-  throwSwipeMinFullPowerPx: 120,
-  /** A swipe shorter than this doesn't throw. */
-  throwSwipeDeadZonePx: 12,
+  // Pulling the shuffle stick back in the throw panel (D-30)
+  /** Pull length for full power when the screen has room for it. */
+  throwPullFullPowerPx: 220,
+  /** Full power never needs more than this share of the room below the finger. */
+  throwPullRoomShare: 0.85,
+  /** Shortest full-power pull, so a pull started low isn't twitchy. */
+  throwPullMinFullPowerPx: 60,
+  /** A pull shorter than this doesn't throw. */
+  throwPullDeadZonePx: 12,
 
-  // Hit zones on the cube's face (hitZone.ts, D-30)
-  /** Turn from a hit in the left or right column, in degrees. */
+  // Aiming on the board instead, by pulling back from the cube (D-30)
+  /** Pull length for full power when the screen has room for it. */
+  aimDragFullPowerPx: 320,
+  /** Full power never needs more than this share of the room below the finger. */
+  aimDragRoomShare: 0.85,
+  /** Shortest full-power pull, so a drag started low isn't twitchy. */
+  aimDragMinFullPowerPx: 96,
+  aimMaxAngleDeg: 22,
+
+  // Where the stick hits the cube's face (hitPoint.ts, D-30)
+  /** Turn from a hit on the left or right edge, in degrees. */
   hitAngleDeg: 6,
   /** Most a corner hit can wobble the angle, in degrees. */
   hitJitterAngleDeg: 2.5,
   /** Most a corner hit can wobble the power, as a share of it. */
   hitJitterPower: 0.06,
-  /** Ice damping multiplier for a low (top-row) shot that grips. */
+  /** Ice damping multiplier for a hit on the top edge (a low shot that grips). */
   lowShotDampScale: 1.3,
-  /** Blocks a lifted (bottom-row) shot skims before it grips. */
+  /** Blocks a hit on the bottom edge (a lifted shot) skims before it grips. */
   liftedSkimBlocks: 5,
   /** Linear damping while a lifted shot skims. */
   liftedSkimDamp: 0.1,

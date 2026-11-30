@@ -13,6 +13,14 @@ import {
 /** A preset's id, or 'custom'. */
 export type ModeChoice = string;
 
+/**
+ * How the shooter throws: with the shuffle stick in the panel under the
+ * board, or by pulling back from the cube on the board itself (D-30).
+ */
+export type ThrowView = 'stick' | 'board';
+
+const throwViews: readonly ThrowView[] = ['stick', 'board'];
+
 /** What is saved on the device and survives an app restart. */
 export interface SavedSettings {
   /** The preset id or 'custom' picked for the next match. */
@@ -20,6 +28,7 @@ export interface SavedSettings {
   customSettings: CustomSettings;
   soundEnabled: boolean;
   hapticsEnabled: boolean;
+  throwView: ThrowView;
 }
 
 interface SettingsActions {
@@ -27,6 +36,7 @@ interface SettingsActions {
   updateCustomSettings: (changes: Partial<CustomSettings>) => void;
   setSoundEnabled: (enabled: boolean) => void;
   setHapticsEnabled: (enabled: boolean) => void;
+  setThrowView: (throwView: ThrowView) => void;
 }
 
 export type SettingsState = SavedSettings & SettingsActions;
@@ -36,6 +46,7 @@ export const defaultSavedSettings: Readonly<SavedSettings> = Object.freeze({
   customSettings: { ...defaultCustomSettings },
   soundEnabled: true,
   hapticsEnabled: true,
+  throwView: 'stick',
 });
 
 /** Bump when the saved shape changes, and teach `sanitizeSavedSettings` the old one. */
@@ -71,6 +82,9 @@ export function sanitizeSavedSettings(saved: unknown): SavedSettings {
       typeof fields.hapticsEnabled === 'boolean'
         ? fields.hapticsEnabled
         : defaultSavedSettings.hapticsEnabled,
+    throwView: throwViews.includes(fields.throwView as ThrowView)
+      ? (fields.throwView as ThrowView)
+      : defaultSavedSettings.throwView,
   };
 }
 
@@ -99,6 +113,7 @@ export const useSettingsStore = create<SettingsState>()(
         })),
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
+      setThrowView: (throwView) => set({ throwView }),
     }),
     {
       name: 'double-shuffle-settings',
@@ -110,6 +125,7 @@ export const useSettingsStore = create<SettingsState>()(
         customSettings: state.customSettings,
         soundEnabled: state.soundEnabled,
         hapticsEnabled: state.hapticsEnabled,
+        throwView: state.throwView,
       }),
       merge: (saved, current) => ({
         ...current,

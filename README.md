@@ -58,12 +58,15 @@ the numbers (run it with any TypeScript runner, for example
 
 Two players share one device and take turns.
 
-* **Line up**: drag anywhere on the board to slide your cube sideways along the
+* **Line up**: drag on the board to slide your cube sideways along the
   starting line.
 * **Throw**: the panel under the board shows your cube up close with a shuffle
-  stick. Tap the cube to pick where the stick hits it (left curves right,
-  right curves left, top grips, bottom skims), then swipe up. The longer the
-  swipe, the harder the throw. Off-centre hits are a little less exact.
+  stick. Touch or drag anywhere on the cube to pick where the stick hits it
+  (left curves right, right curves left, top grips, bottom skims, more so
+  further from the centre), then pull the stick back and let go. The longer
+  the pull, the harder the throw. Off-centre hits are a little less exact.
+  The **Board aim** button swaps to the classic aim instead: pull back from
+  the cube on the board and let go.
 * **Defend**: while the other team's cube is sliding, tap anywhere on the ice.
   The wind-charge dispenser nearest your tap fires a burst straight across.
   Two per throw. Time it so the burst lands *ahead* of the cube and the
@@ -96,8 +99,8 @@ app/                   the Expo app
     app/               Expo Router routes: index (Home), new-match, game, pause, rules, history, settings
     ui/
       Board.tsx        Skia canvas: draws the rink and runs the frame loop
-      useBoardGesture.ts  board touch: line up, wind charges
-      ThrowPanel.tsx   the cube close-up, hit zones and the swipe to throw
+      useBoardGesture.ts  board touch: line up, board aim, wind charges
+      ThrowPanel.tsx   the cube close-up, hit point and the stick pull to throw
       Hud.tsx          score lights, turn banner, round summary
 ```
 

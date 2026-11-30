@@ -33,6 +33,7 @@ describe('sanitizeSavedSettings', () => {
       },
       soundEnabled: false,
       hapticsEnabled: false,
+      throwView: 'board',
     };
     expect(sanitizeSavedSettings(saved)).toEqual(saved);
   });
@@ -49,6 +50,13 @@ describe('sanitizeSavedSettings', () => {
       defaultCustomSettings.windStrength
     );
     expect(sanitized.soundEnabled).toBe(true);
+  });
+
+  it('keeps the stick view for a missing or unknown throw view', () => {
+    expect(sanitizeSavedSettings({}).throwView).toBe('stick');
+    expect(sanitizeSavedSettings({ throwView: 'sideways' }).throwView).toBe(
+      'stick'
+    );
   });
 
   it('gives settings saved before bumpers existed the default count', () => {
