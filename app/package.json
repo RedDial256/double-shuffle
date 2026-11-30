@@ -11,6 +11,7 @@
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.33",
     "expo-status-bar": "~58.0.5",
+    "expo-updates": "~58.0.23",
     "planck": "^1.4.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -58,13 +59,15 @@
     "security": "node scripts/security.mjs",
     "security:baseline": "node scripts/security.mjs --update",
     "prepare": "cd .. && husky app/.husky",
-    "commitlint": "commitlint"
+    "commitlint": "commitlint",
+    "deploy:internal": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/easDeploy.mjs"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
-      "<rootDir>/src/**/__tests__/**/*.test.ts"
+      "<rootDir>/src/**/__tests__/**/*.test.ts",
+      "<rootDir>/scripts/**/__tests__/**/*.test.ts"
     ]
   }
 }
