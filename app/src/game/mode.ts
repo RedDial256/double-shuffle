@@ -53,7 +53,7 @@ export const classicMode: Readonly<GameMode> = Object.freeze({
   // A clean hit just ahead of a cube in the scoring bands drives it back to
   // the starting line (the Round Killer); a glancing one still costs ground
   // (docs/decisions.md D-28).
-  windBlastImpulse: px(2790),
+  windBlastImpulse: px(1786),
   bumpers: 3,
 });
 

@@ -79,10 +79,16 @@ scoring) when changed.
 
 Rulebook page 7: *"If even a single pixel of a puck is hanging over the back of
 the table without falling, that's a 4 pointer!"* So the 4 is not a fourth
-strip of ice — it is the condition "my leading edge is past the back edge but
-my centre of mass is not". Implemented exactly that way in
-`zoneValue()` in `app/src/game/scoring.ts`; a cube whose centre crosses the line falls off and
-scores nothing.
+strip of ice — it is the condition "my leading edge is past the back edge
+and I am still on the table". Implemented that way in `zoneValue()` in
+`app/src/game/scoring.ts`.
+
+A cube stays on the table while any part of it is still on the ice, as a block
+does in Minecraft: it only drops, scoring nothing, once its back edge has
+crossed the line too. The port first dropped a cube as soon as its centre
+crossed, which threw out cubes that were still half on the ice (0.2.0
+playtest). Past the edge the cube slides with the ice's damping, since there is
+nothing under that part to slow it down.
 
 ## D-04 — Qualified points resolve upwards
 
@@ -466,20 +472,28 @@ The game screen is a column: a score band on top, then the board.
   cropping.
 * The physics and the rink's proportions (D-02) don't change.
 
-## D-28 — Stronger, more visible windbursts
+## D-28 — Stronger, more visible windbursts, and heavier cubes
 
 The 0.1.0 playtest found the windbursts barely visible and too weak: a
 defender could almost never push a cube back to the starting line, so the
 Round Killer didn't happen.
 
-* Classic's `windBlastImpulse` goes from `px(620)` to `px(2790)` (×4.5). The
+* The target: a clean hit can send a stopped cube from the middle of the ice
+  back past the starting line, but never one from the far scoring bands.
+* Classic's `windBlastImpulse` goes from `px(620)` to `px(1786)` (×2.9). The
   linear falloff with distance stays, so cubes near the edge of the blast are
-  only nudged. Measured with the engine: a charge that bursts just ahead of a
-  cube sliding into the deepest bands now sends it back past the starting
-  line (Round Killer). A diagonal hit costs it 20 to 30 blocks, and a burst
-  beside the cube mostly shoves it sideways. Timing is still the skill.
-* At ×1 a clean hit moved a cube about 8 blocks back. ×2 got about 20 blocks
-  and ×3 about 30, still short of the line.
+  only nudged. Measured with the engine: a clean hit sends a cube stopped at
+  mid-ice back onto the platform, and one stopped in the far bands 20 to 30
+  blocks back, still well short of the line. A cube still sliding forward
+  loses less, since the blast first has to cancel its speed. Timing is still
+  the skill.
+* A first try at ×4.5 (`px(2790)`) sent even cubes from the far bands all the
+  way back; the user's review cut it twice by 20%.
+* Cubes drag more: `dampIce` goes from 0.85 to 1.02 (+20%), and
+  `launchSpeedMax` from `px(1850)` to `px(2220)` (+20%) so a throw still
+  reaches the same spots and a full-power throw still goes off the back. With
+  linear damping the range stays the same and the cube stops sooner: a
+  full-power throw settles in about 2.1 s instead of 2.9 s.
 * Gentle, Strong and Chaotic keep their multipliers on top of the new base.
 * This drops the earlier idea (#17) of scaling blasts down by about 0.6 for a
   concrete cube. Whatever material the cube ends up with, the net push must
@@ -540,10 +554,15 @@ in 0.2.0, as an option per mode, because the original has them.
   change the way through but never the score of a cube that has stopped.
 * **Raised blocks of ice.** As in the original, a bumper is a block of the
   rink's own ice that rises one level: a square the size of a cube, fixed in
-  place, that bounces cubes off its flat faces (`bumperBounce` 0.6). Wind
-  charges and blasts pass through them. A bumper grows in and shrinks away
-  over 0.35 s, so a player sees it arrive and leave; the body is there for its
-  whole life.
+  place, that bounces cubes off its flat faces (`bumperBounce` 0.6). A bumper
+  grows in and shrinks away over 0.35 s, so a player sees it arrive and leave;
+  the body is there for its whole life.
+* **Bumpers stop the wind.** A wind charge bursts when it touches a bumper,
+  as it does on a cube's side. A bumper also shelters what is behind it: a
+  cube in the blast radius is only pushed when the straight line from the
+  blast to its centre misses every bumper (a ray against the square, the slab
+  test). This came from the 0.2.0 review; the first version let charges and
+  blasts pass through.
 * **Original art.** A paler blue square than the ice, lit along its top and
   left edges, with a soft shadow to the bottom right to show it stands a
   level above the rink.

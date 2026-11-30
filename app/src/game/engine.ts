@@ -9,7 +9,13 @@ import type { Body } from 'planck';
 import { Box, Vec2, World } from 'planck';
 
 import type { Bumper } from './bumpers';
-import { bumperReach, drawSeconds, findBumperSpot } from './bumpers';
+import {
+  bumperBlocks,
+  bumperReach,
+  distanceToBumper,
+  drawSeconds,
+  findBumperSpot,
+} from './bumpers';
 import {
   config,
   dampAt,
@@ -432,13 +438,19 @@ export class GameEngine {
       charge.y += charge.dy * step;
       charge.travelled += step;
 
-      const hit = this.cubes.some(
+      const hitCube = this.cubes.some(
         (cube) =>
           this.isOnBoard(cube) &&
           Math.hypot(cube.x - charge.x, cube.y - charge.y) <
             config.windTriggerDistance
       );
-      if (hit || charge.travelled >= config.windMaxTravel) {
+      // A charge also bursts against a bumper, as it would against a wall.
+      const hitBumper = this.bumpers.some(
+        (bumper) =>
+          distanceToBumper(bumper, charge.x, charge.y) <
+          config.windTriggerDistance - HALF
+      );
+      if (hitCube || hitBumper || charge.travelled >= config.windMaxTravel) {
         this.detonate(charge);
       }
     }
@@ -460,6 +472,11 @@ export class GameEngine {
       const oy = cube.y - charge.y;
       const dist = Math.hypot(ox, oy);
       if (dist > radius) continue;
+      // A bumper between the blast and the cube takes the wind for it.
+      const shielded = this.bumpers.some((bumper) =>
+        bumperBlocks(bumper, charge.x, charge.y, cube.x, cube.y)
+      );
+      if (shielded) continue;
 
       // Directly away from ground zero; a cube dead on top gets pushed along
       // the charge's own heading instead of nowhere.
@@ -536,8 +553,11 @@ export class GameEngine {
 
     cube.body.setLinearDamping(dampAt(cube.y));
 
-    // Centre of mass past the far edge of the ice: it tips over and drops.
-    if (cube.y < yIceFar()) {
+    // Every part of the cube past the far edge of the ice: nothing holds it up
+    // any more and it drops. A cube with any part still on the ice stays in
+    // play, as a block does in Minecraft (docs/decisions.md D-03).
+    const rearEdgeY = 2 * cube.y - cube.forwardEdgeY;
+    if (rearEdgeY < yIceFar()) {
       this.leaveBoard(cube, 'off_the_back', 'off_the_back');
       return;
     }
