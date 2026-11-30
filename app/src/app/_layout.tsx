@@ -28,7 +28,20 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: colors.transparent },
             }}
           />
-          <Stack.Screen name="rules" />
+          {/*
+            Rules opens as a page from Home and as a modal from Pause: a page
+            can't be pushed above a modal on iOS, so it says which one it is.
+          */}
+          <Stack.Screen
+            name="rules"
+            options={({ route }) => ({
+              presentation:
+                (route.params as { from?: string } | undefined)?.from ===
+                'pause'
+                  ? 'modal'
+                  : 'card',
+            })}
+          />
           <Stack.Screen name="history" />
           <Stack.Screen name="settings" />
         </Stack>
