@@ -8,6 +8,7 @@ import {
   customLimits,
   customMode,
   defaultCustomSettings,
+  hasBumpers,
   presetModes,
   quickMode,
 } from '../mode';
@@ -50,6 +51,31 @@ describe('presets', () => {
       ]);
       expect(engine.windChargesLeft).toBe(mode.windChargesPerThrow);
     }
+  });
+});
+
+describe('bumpers', () => {
+  it('are on in every preset, with the most in Chaotic', () => {
+    expect(classicMode.bumpers).toBe(3);
+    expect(quickMode.bumpers).toBe(classicMode.bumpers);
+    expect(chaoticMode.bumpers).toBeGreaterThan(classicMode.bumpers);
+    for (const mode of presetModes) expect(hasBumpers(mode)).toBe(true);
+  });
+
+  it('follow the Custom count, and 0 turns them off', () => {
+    expect(customMode(defaultCustomSettings).bumpers).toBe(classicMode.bumpers);
+    expect(customMode({ bumpers: 6 }).bumpers).toBe(6);
+    expect(hasBumpers(customMode({ bumpers: 0 }))).toBe(false);
+  });
+
+  it('keep the Custom count within its limits', () => {
+    expect(clampCustomSettings({ bumpers: 99 }).bumpers).toBe(
+      customLimits.bumpers.max
+    );
+    expect(clampCustomSettings({ bumpers: -2 }).bumpers).toBe(0);
+    expect(clampCustomSettings({ bumpers: 'yes' as never }).bumpers).toBe(
+      defaultCustomSettings.bumpers
+    );
   });
 });
 
