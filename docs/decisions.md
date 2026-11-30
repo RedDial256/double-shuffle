@@ -658,3 +658,11 @@ preview showing how far a throw can stray (#82).
 
 The standard deviation is a first guess for the M2 playtests, and belongs on
 the debug panel with the other physics numbers.
+
+## D-33 — Measure fps on the 0.2.0 build
+
+The user measures the frame rate on a mid-range Android phone (#15) on the
+0.2.0 build rather than before it. The measurement then covers the game
+players will actually get, with the app shell, the point-of-view throw and
+the bumpers. It no longer holds up 0.2.0: any performance fix it calls for
+ships in 0.2.1 or 0.3.0.

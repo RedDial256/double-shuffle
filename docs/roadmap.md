@@ -95,13 +95,14 @@ infrastructure (D-22).
 | Later | M4, then M5 as betas | To plan |
 
 **Order inside 0.2.0:** the M3 items, the point-of-view throw, then the rest of
-M2. The fps measurement and the playtests run on the build with the app shell
-and the new throw, so they measure what players will actually use.
+M2. The fps measurement and the playtests run on the 0.2.0 build, so they
+measure what players will actually use. They don't hold up the release:
+performance fixes they call for go in 0.2.1 or 0.3.0.
 
 ### M0 — Foundation
 
-* CI on GitHub Actions: `tsc --noEmit` and tests (ESLint, Prettier,
-  commitlint and release-please already run on every PR and push to `main`).
+All items done; CI runs ESLint, Prettier, `tsc --noEmit` and the tests on
+every PR and push to `main`, next to commitlint, release-please and rnsec.
 
 **Done when:** `main` is green in CI, docs match the code, and 0.1.0 has been
 released.
@@ -118,8 +119,9 @@ version did, with the rules tested.
 
 Part of 0.2.0, after M3.
 
-* Measure performance on a mid-range Android phone. Below 60 fps, move the
-  loop to Reanimated's `useFrameCallback` or cut per-frame allocations.
+* Measure performance on a mid-range Android phone, on the 0.2.0 build.
+  Below 60 fps, move the loop to Reanimated's `useFrameCallback` or cut
+  per-frame allocations, in 0.2.1 or 0.3.0.
 * Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
   `windBlastImpulse`, the `throwPull*` settings, the hit-point numbers, `cubeBounce`,
   `wallBounce`, and the bumper counts, lifetimes and spawn delay (D-31).
@@ -285,7 +287,6 @@ rotate, both our own and fan-made.
 
 ## Next steps
 
-1. Finish M0: typecheck and tests in CI.
-2. 0.2.0: the rest of M2 on top of the new throw: first fps measurement and
-   playtests on a real device.
+1. 0.2.0: the debug panel and the automatic internal deploys.
+2. On the 0.2.0 build: the fps measurement and the playtests on a real device.
 3. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
