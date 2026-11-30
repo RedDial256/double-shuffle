@@ -39,7 +39,7 @@ export const config = {
 
   // Throw physics (blocks/s)
   launchSpeedMin: px(430),
-  launchSpeedMax: px(1850),
+  launchSpeedMax: px(2220),
   /** Pull length for full power when the screen has room for it. */
   aimDragFullPowerPx: 320,
   /** Full power never needs more than this share of the room below the finger. */
@@ -48,7 +48,7 @@ export const config = {
   aimDragMinFullPowerPx: 96,
   aimMaxAngleDeg: 22,
 
-  dampIce: 0.85,
+  dampIce: 1.02,
   dampDivider: 3.0,
   dampPlatform: 6.0,
   angularDamp: 4.0,
@@ -63,7 +63,9 @@ export const config = {
   windMaxTravel: 9,
   windBackwardPenaltySpeed: px(40),
   /** Charge detonates when it is this close to a cube's centre. */
-  windTriggerDistance: 0.75,
+  windTriggerDistance: 1.05,
+  /** How long a blast's ring and the flash on the cubes it hits last. */
+  windBlastFlashSeconds: 0.5,
 
   // Random bumpers (bumpers.ts, D-31)
   /** Half the side of a bumper, in blocks: a whole block of ice. */
@@ -118,7 +120,10 @@ export function isOnDivider(worldY: number): boolean {
 
 /** Linear damping for whatever surface is under `y`. */
 export function dampAt(worldY: number): number {
-  if (worldY < yIceFar() || worldY > yIceNear()) return config.dampPlatform;
+  if (worldY > yIceNear()) return config.dampPlatform;
+  // Past the far edge there is only air: a cube hanging over it slides on
+  // the ice under its back half until it stops or drops.
+  if (worldY < yIceFar()) return config.dampIce;
   if (isOnDivider(worldY)) return config.dampDivider;
   return config.dampIce;
 }

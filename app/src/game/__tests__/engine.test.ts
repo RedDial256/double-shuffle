@@ -5,6 +5,7 @@ import type { Cube, EngineEvent, Phase } from '../engine';
 import { GameEngine } from '../engine';
 import type { GameMode } from '../mode';
 import { classicMode, defaultMode } from '../mode';
+import { zoneValue } from '../scoring';
 
 const DT = 1 / 60;
 
@@ -93,6 +94,30 @@ describe('throwing', () => {
     engine.launch(0, -1, 1);
     run(engine, (game) => game.phase !== 'sliding');
     expect(cube.state).toBe('off_the_back');
+  });
+
+  /** Stops the thrown cube square to the ice with its centre at `worldY`. */
+  function stopCubeAt(worldY: number) {
+    const { engine } = newMatch();
+    const cube = engine.liveCube!;
+    engine.launch(0, -1, 0.3);
+    cube.body.setAngle(0);
+    cube.body.setAngularVelocity(0);
+    cube.body.setLinearVelocity({ x: 0, y: 0 } as never);
+    teleport(cube, 0, worldY);
+    run(engine, (game) => game.phase !== 'sliding');
+    return cube;
+  }
+
+  it('keeps a cube in play while any part of it is still on the ice (D-03)', () => {
+    // Centre past the far edge, back edge still on the ice: a 4-pointer.
+    const hanging = stopCubeAt(yIceFar() - 0.3);
+    expect(hanging.state).toBe('settled');
+    expect(zoneValue(hanging)).toBe(4);
+  });
+
+  it('drops a cube once no part of it is on the ice', () => {
+    expect(stopCubeAt(yIceFar() - 0.6).state).toBe('off_the_back');
   });
 
   it('ignores a second launch while the cube is sliding', () => {
@@ -304,6 +329,36 @@ describe('wind charges', () => {
     blastBackwards(engine, red);
     expect(red.state).toBe('live');
     expect(red.knockedBack).toBe(false);
+  });
+
+  /** Red's cube stops where `power` sends it; a clean blast then hits it. */
+  function blastStoppedCube(power: number) {
+    const { engine } = newMatch();
+    const red = engine.liveCube!;
+    engine.launch(0, -1, power);
+    run(engine, (game) => game.phase === 'sliding');
+    run(engine, (game) => game.phase === 'aiming');
+    const stoppedAt = red.y;
+    // Blue throws wide; the blast lands right in front of Red's cube.
+    engine.placeCubeAtX(5);
+    engine.launch(0, -1, 0.3);
+    blastBackwards(engine, red);
+    run(engine, (game) => game.phase !== 'sliding');
+    return { red, stoppedAt };
+  }
+
+  it('lets a clean blast send a cube from mid-ice back past the starting line', () => {
+    const { red, stoppedAt } = blastStoppedCube(0.4);
+    const midIce = (yIceFar() + yIceNear()) / 2;
+    expect(Math.abs(stoppedAt - midIce)).toBeLessThan(4);
+    expect(red.y).toBeGreaterThan(yIceNear());
+  });
+
+  it('never sends a cube from the far scoring bands all the way back', () => {
+    const { red, stoppedAt } = blastStoppedCube(0.85);
+    expect(stoppedAt).toBeLessThan(yIceFar() + 9);
+    expect(red.state).toBe('settled');
+    expect(red.y).toBeLessThan(yIceNear() - 4);
   });
 
   it('triggers the Round Killer when a knocked-back cube reaches the platform', () => {

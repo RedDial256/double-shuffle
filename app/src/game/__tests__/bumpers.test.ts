@@ -3,8 +3,10 @@ import { describe, expect, it } from '@jest/globals';
 import type { Bumper } from '../bumpers';
 import {
   bumperArea,
+  bumperBlocks,
   bumperReach,
   bumperScale,
+  distanceToBumper,
   findBumperSpot,
   seededRandom,
 } from '../bumpers';
@@ -111,6 +113,27 @@ describe('finding a spot for a bumper', () => {
     expect(findBumperSpot(seededRandom(7))).not.toEqual(
       findBumperSpot(seededRandom(8))
     );
+  });
+});
+
+describe('bumperBlocks', () => {
+  const bumper: Bumper = {
+    id: 0,
+    x: 0,
+    y: 0,
+    halfSize: 0.5,
+    age: 0,
+    lifetime: 5,
+  };
+
+  it('sees a bumper standing on the line between two points', () => {
+    expect(bumperBlocks(bumper, -3, 0, 3, 0)).toBe(true);
+    expect(bumperBlocks(bumper, -2, -2, 2, 2)).toBe(true);
+  });
+
+  it('ignores a bumper beside the line or beyond its end', () => {
+    expect(bumperBlocks(bumper, -3, 1, 3, 1)).toBe(false);
+    expect(bumperBlocks(bumper, -3, 0, -1, 0)).toBe(false);
   });
 });
 
@@ -236,7 +259,7 @@ describe('bumpers in a match', () => {
     expect(blockedCube.y).toBeGreaterThan(target.y + target.halfSize);
   });
 
-  it('lets wind charges pass through bumpers', () => {
+  it('bursts a wind charge that runs into a bumper', () => {
     const engine = seededEngine(chaoticMode, 2);
     runFor(engine, 0.1);
     const bumper = engine.bumpers[0];
@@ -244,22 +267,65 @@ describe('bumpers in a match', () => {
     engine.launch(0, -1, 0.2);
     expect(engine.fireWindChargeNear(-halfWidth(), bumper.y)).toBe(true);
     const charge = engine.charges[0];
-    // Step until the charge has crossed the bumper's x without exploding.
-    runWhile(
-      engine,
-      () => !charge.exploded && charge.x < bumper.x + bumper.halfSize,
-      5
+    runWhile(engine, () => !charge.exploded, 5);
+    // It goes off against the bumper's near face, never inside or past it.
+    expect(charge.blastX).toBeLessThan(bumper.x - bumper.halfSize);
+    expect(distanceToBumper(bumper, charge.blastX, charge.blastY)).toBeLessThan(
+      config.windTriggerDistance
     );
-    if (charge.exploded) {
-      // It may only blow up next to a cube, never on the bumper.
-      const nearCube = engine.cubes.some(
-        (cube) =>
-          Math.hypot(cube.x - charge.blastX, cube.y - charge.blastY) <
-          config.windTriggerDistance
-      );
-      expect(nearCube).toBe(true);
-    } else {
-      expect(charge.x).toBeGreaterThanOrEqual(bumper.x + bumper.halfSize);
+  });
+
+  describe('a bumper between a blast and a cube', () => {
+    /** Red's cube stops mid-ice; a charge then flies straight at it. */
+    function blastAheadOfStoppedCube(withBumper: boolean) {
+      const engine = seededEngine(customMode({ bumpers: 0 }), 3);
+      const red = engine.liveCube!;
+      engine.launch(0, -1, 0.4);
+      runWhile(engine, (game) => game.phase !== 'aiming');
+      expect(red.state).toBe('settled');
+      if (withBumper) {
+        // Stands right between the blast and the cube.
+        engine.bumpers.push({
+          id: -1,
+          x: red.x,
+          y: red.y - 1.2,
+          halfSize: config.bumperHalfSize,
+          age: 1,
+          lifetime: 1000,
+        });
+      }
+      engine.placeCubeAtX(5);
+      engine.launch(0, -1, 0.3);
+      const charge = {
+        x: red.x,
+        y: red.y - 2.3,
+        // Heading straight for the cube.
+        dx: 0,
+        dy: 1,
+        travelled: 0,
+        exploded: false,
+        flash: 0,
+        blastX: 0,
+        blastY: 0,
+      };
+      engine.charges.push(charge);
+      const stoppedAt = red.y;
+      runWhile(engine, (game) => game.phase === 'sliding');
+      return { red, stoppedAt, charge };
     }
+
+    it('takes the blast for the cube', () => {
+      const { red, stoppedAt, charge } = blastAheadOfStoppedCube(true);
+      // The charge went off against the bumper, short of the cube.
+      expect(charge.exploded).toBe(true);
+      expect(charge.blastY).toBeLessThan(stoppedAt - 1.7);
+      expect(red.blastedFor).toBe(0);
+      expect(red.y).toBeCloseTo(stoppedAt, 5);
+    });
+
+    it('lets the blast through when the bumper is not there', () => {
+      const { red, stoppedAt } = blastAheadOfStoppedCube(false);
+      expect(red.y).toBeGreaterThan(stoppedAt + 1);
+    });
   });
 });
