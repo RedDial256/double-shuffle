@@ -9,6 +9,7 @@ import {
   shotFromHit,
 } from '../hitPoint';
 import { classicMode } from '../mode';
+import { noSpread } from '../throwSpread';
 
 /** Classic without bumpers, so a random bumper can't turn these throws. */
 const classicWithoutBumpers = { ...classicMode, bumpers: 0 };
@@ -116,6 +117,8 @@ describe('shotFromHit', () => {
 function settleAfter(hitPoint: HitPoint, power = 0.5) {
   const engine = new GameEngine();
   engine.random = steady;
+  // Throws go exactly where they are aimed (D-32).
+  engine.spreadRandom = noSpread;
   engine.startMatch(classicWithoutBumpers);
   const cube = engine.liveCube!;
   engine.launch(0, -1, power, hitPoint);
