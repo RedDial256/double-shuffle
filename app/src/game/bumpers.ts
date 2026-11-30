@@ -90,6 +90,51 @@ export function findBumperSpot(
   return null;
 }
 
+/** Distance from a point to the nearest part of a bumper, 0 inside it. */
+export function distanceToBumper(
+  bumper: Readonly<Bumper>,
+  pointX: number,
+  pointY: number
+): number {
+  const outsideX = Math.max(0, Math.abs(pointX - bumper.x) - bumper.halfSize);
+  const outsideY = Math.max(0, Math.abs(pointY - bumper.y) - bumper.halfSize);
+  return Math.hypot(outsideX, outsideY);
+}
+
+/**
+ * Whether the straight line from one point to another passes through a
+ * bumper, for a wind blast that a bumper stands in the way of. Uses the slab
+ * test on the bumper's square.
+ */
+export function bumperBlocks(
+  bumper: Readonly<Bumper>,
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number
+): boolean {
+  let enter = 0;
+  let leave = 1;
+  const axes = [
+    [fromX, toX - fromX, bumper.x],
+    [fromY, toY - fromY, bumper.y],
+  ] as const;
+  for (const [start, delta, centre] of axes) {
+    const low = centre - bumper.halfSize;
+    const high = centre + bumper.halfSize;
+    if (Math.abs(delta) < 1e-9) {
+      if (start < low || start > high) return false;
+      continue;
+    }
+    const first = (low - start) / delta;
+    const second = (high - start) / delta;
+    enter = Math.max(enter, Math.min(first, second));
+    leave = Math.min(leave, Math.max(first, second));
+    if (enter > leave) return false;
+  }
+  return true;
+}
+
 /** Distance from a bumper's centre to its corners. */
 export const bumperReach = (halfSize: number) => halfSize * Math.SQRT2;
 

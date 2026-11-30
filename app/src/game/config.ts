@@ -39,7 +39,7 @@ export const config = {
 
   // Throw physics (blocks/s)
   launchSpeedMin: px(430),
-  launchSpeedMax: px(1850),
+  launchSpeedMax: px(2220),
   /** Pull length for full power when the screen has room for it. */
   aimDragFullPowerPx: 320,
   /** Full power never needs more than this share of the room below the finger. */
@@ -48,7 +48,7 @@ export const config = {
   aimDragMinFullPowerPx: 96,
   aimMaxAngleDeg: 22,
 
-  dampIce: 0.85,
+  dampIce: 1.02,
   dampDivider: 3.0,
   dampPlatform: 6.0,
   angularDamp: 4.0,
@@ -120,7 +120,10 @@ export function isOnDivider(worldY: number): boolean {
 
 /** Linear damping for whatever surface is under `y`. */
 export function dampAt(worldY: number): number {
-  if (worldY < yIceFar() || worldY > yIceNear()) return config.dampPlatform;
+  if (worldY > yIceNear()) return config.dampPlatform;
+  // Past the far edge there is only air: a cube hanging over it slides on
+  // the ice under its back half until it stops or drops.
+  if (worldY < yIceFar()) return config.dampIce;
   if (isOnDivider(worldY)) return config.dampDivider;
   return config.dampIce;
 }
