@@ -129,9 +129,8 @@ Part of 0.2.0, after M3.
   gesture-handler, with a readable power indicator and a clear "ready to
   throw" state. Cube material starts from concrete in the original.
 * Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
-  `windBlastImpulse`, `aimDragFullPowerPx`, `cubeBounce`, `wallBounce`, the
-  bumper counts, lifetimes and spawn delay (D-31), and the slide wobble's
-  `slideSpreadDeg` and `slideWiggleBlocks` (D-32).
+  `windBlastImpulse`, `aimDragFullPowerPx`, `cubeBounce`, `wallBounce`, and
+  the bumper counts, lifetimes and spawn delay (D-31).
 * Automatic internal deploys in place (see Deploys), so playtests use real
   builds.
 * At least 5 two-player playtest sessions, with findings logged in

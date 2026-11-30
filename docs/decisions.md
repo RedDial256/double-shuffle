@@ -597,4 +597,5 @@ showing how far a throw can stray (#82).
 * **Repeatable in tests.** The engine draws the wobble from `slideRandom`,
   which tests seed, as `bumperRandom` does for bumpers.
 
-The angle and wiggle size are a first guess for the M2 playtests.
+The angle and wiggle size are a first guess for the M2 playtests, and belong
+on the debug panel with the other physics numbers.
