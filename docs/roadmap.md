@@ -91,13 +91,14 @@ infrastructure (D-22).
 | Version | Contents | Status |
 |---|---|---|
 | 0.1.0 | M0 and most of M1 | Released |
-| 0.2.0 | M3, then the point-of-view throw, then M2 | Planned |
+| 0.2.0 | M3, the point-of-view throw, bumpers and the throw spread | Releasing |
+| 0.2.1 | The rest of M2: debug panel, internal deploys, fps measurement and playtests | Planned |
 | Later | M4, then M5 as betas | To plan |
 
-**Order inside 0.2.0:** the M3 items, the point-of-view throw, then the rest of
-M2. The fps measurement and the playtests run on the 0.2.0 build, so they
-measure what players will actually use. They don't hold up the release:
-performance fixes they call for go in 0.2.1 or 0.3.0.
+**0.2.0 ships without the rest of M2.** The fps measurement and the
+playtests run on the 0.2.0 build, so they measure what players will actually
+use, and the debug panel and automatic deploys follow in 0.2.1 (D-33).
+Performance fixes the measurement calls for go in 0.2.1 or 0.3.0.
 
 ### M0 — Foundation
 
@@ -117,7 +118,7 @@ version did, with the rules tested.
 
 ### M2 — Feel and balance
 
-Part of 0.2.0, after M3.
+Part of 0.2.1, after 0.2.0 ships.
 
 * Measure performance on a mid-range Android phone, on the 0.2.0 build.
   Below 60 fps, move the loop to Reanimated's `useFrameCallback` or cut
@@ -287,6 +288,7 @@ rotate, both our own and fan-made.
 
 ## Next steps
 
-1. 0.2.0: the debug panel and the automatic internal deploys.
-2. On the 0.2.0 build: the fps measurement and the playtests on a real device.
-3. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
+1. Release 0.2.0 and make an internal EAS build of it.
+2. On that build: the fps measurement and the playtests on a real device.
+3. 0.2.1: the debug panel and the automatic internal deploys.
+4. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
