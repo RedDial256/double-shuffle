@@ -10,8 +10,9 @@ import { useSettingsStore } from '../ui/settingsStore';
 
 /**
  * Settings: the sound and haptics toggles, saved on the device, and the app
- * version. Sound and haptics themselves arrive with M4; the toggles are saved
- * now so the player's choice is already there when they do.
+ * version. Opened from Home, or from Pause to change them mid-match. Sound
+ * and haptics themselves arrive with M4; the toggles are saved now so the
+ * player's choice is already there when they do.
  */
 export default function SettingsScreen() {
   // The full version, including any pre-release label (app.config.ts).
