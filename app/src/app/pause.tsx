@@ -44,6 +44,13 @@ export default function PauseScreen() {
           }
         />
         <MenuButton
+          label="Settings"
+          accessibilityHint="Turn sound and haptics on or off"
+          onPress={() =>
+            router.push({ pathname: '/settings', params: { from: 'pause' } })
+          }
+        />
+        <MenuButton
           label="Quit to Home"
           accessibilityHint="Ends the current match"
           onPress={() => router.dismissTo('/')}
