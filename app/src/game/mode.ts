@@ -28,7 +28,17 @@ export interface GameMode {
   windBlastRadius: number;
   /** Impulse a blast gives a cube at ground zero, fading to 0 at the radius. */
   windBlastImpulse: number;
+
+  // Obstacles
+  /**
+   * Most random bumpers on the neutral ice at once; 0 turns them off. They
+   * keep appearing and vanishing through the match (D-31).
+   */
+  bumpers: number;
 }
+
+/** Whether a mode puts bumpers on the ice. */
+export const hasBumpers = (mode: Readonly<GameMode>) => mode.bumpers > 0;
 
 /** The rulebook rules: 4 cubes each, first to 15. */
 export const classicMode: Readonly<GameMode> = Object.freeze({
@@ -44,6 +54,7 @@ export const classicMode: Readonly<GameMode> = Object.freeze({
   // the starting line (the Round Killer); a glancing one still costs ground
   // (docs/decisions.md D-28).
   windBlastImpulse: px(2790),
+  bumpers: 3,
 });
 
 export const defaultMode = classicMode;
@@ -57,7 +68,10 @@ export const quickMode: Readonly<GameMode> = Object.freeze({
   cubesPerRound: 3,
 });
 
-/** More wind charges and stronger blasts: the board never stays still. */
+/**
+ * More wind charges, stronger blasts and more bumpers: the board never
+ * stays still.
+ */
 export const chaoticMode: Readonly<GameMode> = Object.freeze({
   ...classicMode,
   id: 'chaotic',
@@ -65,6 +79,7 @@ export const chaoticMode: Readonly<GameMode> = Object.freeze({
   windChargesPerThrow: 3,
   windBlastRadius: classicMode.windBlastRadius * 1.3,
   windBlastImpulse: classicMode.windBlastImpulse * 1.4,
+  bumpers: 5,
 });
 
 /** The presets offered before a match, in the order they are shown. */
@@ -89,6 +104,8 @@ export interface CustomSettings {
   cubesPerRound: number;
   windChargesPerThrow: number;
   windStrength: WindStrength;
+  /** Most bumpers on the ice at once; 0 turns them off. */
+  bumpers: number;
 }
 
 /**
@@ -100,6 +117,7 @@ export const customLimits = {
   targetScore: { min: 5, max: 20 },
   cubesPerRound: { min: 2, max: 6 },
   windChargesPerThrow: { min: 0, max: 4 },
+  bumpers: { min: 0, max: 8 },
 } as const;
 
 /** Custom starts from the rulebook rules. */
@@ -108,6 +126,7 @@ export const defaultCustomSettings: Readonly<CustomSettings> = Object.freeze({
   cubesPerRound: classicMode.cubesPerRound,
   windChargesPerThrow: classicMode.windChargesPerThrow,
   windStrength: 'normal',
+  bumpers: classicMode.bumpers,
 });
 
 const clampToLimit = (
@@ -147,6 +166,11 @@ export function clampCustomSettings(
       settings.windStrength && settings.windStrength in windStrengths
         ? settings.windStrength
         : defaults.windStrength,
+    bumpers: clampToLimit(
+      settings.bumpers ?? defaults.bumpers,
+      customLimits.bumpers,
+      defaults.bumpers
+    ),
   };
 }
 
@@ -165,5 +189,6 @@ export function customMode(
     windChargesPerThrow: safe.windChargesPerThrow,
     windBlastRadius: classicMode.windBlastRadius * wind.radius,
     windBlastImpulse: classicMode.windBlastImpulse * wind.impulse,
+    bumpers: safe.bumpers,
   });
 }

@@ -29,6 +29,7 @@ describe('sanitizeSavedSettings', () => {
         cubesPerRound: 5,
         windChargesPerThrow: 1,
         windStrength: 'strong',
+        bumpers: 6,
       },
       soundEnabled: false,
       hapticsEnabled: false,
@@ -48,6 +49,15 @@ describe('sanitizeSavedSettings', () => {
       defaultCustomSettings.windStrength
     );
     expect(sanitized.soundEnabled).toBe(true);
+  });
+
+  it('gives settings saved before bumpers existed the default count', () => {
+    const sanitized = sanitizeSavedSettings({
+      customSettings: { targetScore: 12 },
+    });
+    expect(sanitized.customSettings.bumpers).toBe(
+      defaultCustomSettings.bumpers
+    );
   });
 });
 
