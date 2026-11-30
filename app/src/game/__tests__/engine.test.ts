@@ -1,12 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { seededRandom } from '../bumpers';
 import { dispensers, halfWidth, yIceFar, yIceNear } from '../config';
 import type { Cube, EngineEvent, Phase } from '../engine';
 import { GameEngine } from '../engine';
 import type { GameMode } from '../mode';
 import { classicMode, defaultMode } from '../mode';
 import { zoneValue } from '../scoring';
+import { noSpread } from '../throwSpread';
 
 const DT = 1 / 60;
 
@@ -48,8 +48,8 @@ const classicWithoutBumpers: GameMode = { ...classicMode, bumpers: 0 };
 
 function newMatch(mode: GameMode = classicWithoutBumpers) {
   const engine = new GameEngine();
-  // A fixed wobble, so every run throws the same way (D-32).
-  engine.slideRandom = seededRandom(1);
+  // Throws go exactly where they are aimed (D-32).
+  engine.spreadRandom = noSpread;
   const events: EngineEvent[] = [];
   engine.subscribe((ev) => events.push(ev));
   engine.startMatch(mode);
@@ -430,8 +430,8 @@ describe('game modes', () => {
 
   it('plays the default mode when no mode is given', () => {
     const engine = new GameEngine();
-    // A fixed wobble, so every run throws the same way (D-32).
-    engine.slideRandom = seededRandom(1);
+    // Throws go exactly where they are aimed (D-32).
+    engine.spreadRandom = noSpread;
     engine.startMatch();
     expect(engine.mode).toEqual(defaultMode);
     expect(defaultMode).toBe(classicMode);

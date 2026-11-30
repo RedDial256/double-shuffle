@@ -21,6 +21,7 @@ import {
 import { GameEngine } from '../engine';
 import type { GameMode } from '../mode';
 import { chaoticMode, classicMode, customMode } from '../mode';
+import { noSpread } from '../throwSpread';
 
 const DT = 1 / 60;
 const CUBE_REACH = 0.5 * Math.SQRT2;
@@ -50,8 +51,8 @@ function runFor(
 
 function seededEngine(mode: Readonly<GameMode>, seed: number) {
   const engine = new GameEngine();
-  // A fixed wobble, so every run throws the same way (D-32).
-  engine.slideRandom = seededRandom(1);
+  // Throws go exactly where they are aimed (D-32).
+  engine.spreadRandom = noSpread;
   engine.bumperRandom = seededRandom(seed);
   engine.startMatch(mode);
   return engine;
