@@ -658,3 +658,12 @@ preview showing how far a throw can stray (#82).
 
 The standard deviation is a first guess for the M2 playtests, and belongs on
 the debug panel with the other physics numbers.
+
+## D-33 — 0.2.0 ships before the rest of M2
+
+The user releases 0.2.0 with what is on `main`: the app shell, the
+point-of-view throw, bumpers and the throw spread. The rest of M2 moves to
+0.2.1: the debug panel (#17), automatic internal deploys (#19) and the type
+check and tests in CI. The frame rate on a mid-range Android phone (#15) is
+measured on the 0.2.0 build, so it covers the game players actually get, and
+any performance fix it calls for ships in 0.2.1 or 0.3.0.
