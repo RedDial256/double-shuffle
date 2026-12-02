@@ -75,8 +75,20 @@ summary(`**${platform}**: ${plan.action}. ${plan.reason}`);
 
 if (values['dry-run'] || plan.action === 'skip') process.exit(0);
 
+/**
+ * Runs an EAS command with its output in the job log, which has the build or
+ * update link.
+ * @param {string[]} args
+ */
+function runShown(args) {
+  const result = spawnSync('eas', args, { stdio: 'inherit' });
+  if (result.status !== 0) {
+    throw new Error(`eas ${args.join(' ')} exited with ${result.status}`);
+  }
+}
+
 if (plan.action === 'update') {
-  run('eas', [
+  runShown([
     'update',
     '--channel',
     PREVIEW_PROFILE,
@@ -87,7 +99,7 @@ if (plan.action === 'update') {
     '--non-interactive',
   ]);
 } else {
-  run('eas', [
+  runShown([
     'build',
     '--profile',
     PREVIEW_PROFILE,
