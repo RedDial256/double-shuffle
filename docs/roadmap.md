@@ -1,6 +1,6 @@
 # Double Shuffle — Roadmap to v1
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-02_
 
 This is the living plan for getting Double Shuffle to a solid v1. It sits next
 to `game-design.md` (the rules), `implementation-brief.md` (scope and
@@ -194,9 +194,11 @@ Builds that fail within 3 minutes don't count (up to 10 a month, Free only;
 
 **Flow until M5:**
 
-1. A push to `main` runs CI (tsc, lint, tests) on GitHub Actions.
-2. If it passes, compute the native fingerprint, the `fingerprint` runtime
-   version (`expo-updates runtimeversion:resolve`).
+1. Merging the release PR tags a version (see `releasing.md`), and
+   `release-please.yml` calls the deploy for that tag. CI (tsc, lint, tests)
+   has already passed on every PR that went into it.
+2. Compute the native fingerprint, the `fingerprint` runtime version
+   (`expo-updates runtimeversion:resolve`).
 3. Same fingerprint as the last build: publish `eas update` to the `preview`
    channel. Existing builds pick it up, and no build is used.
 4. Different fingerprint: `eas build --profile preview` with

@@ -2,7 +2,9 @@ name: Release Please
 
 # Keeps a release PR open with the next version and CHANGELOG, computed from
 # the Conventional Commits on main. Merging it tags vX.Y.Z and creates the
-# GitHub Release. Config: release-please-config.json. Process: docs/releasing.md.
+# GitHub Release, and a new release then gets an internal EAS deploy
+# (deploy.yml, D-35). Config: release-please-config.json. Process:
+# docs/releasing.md.
 on:
   push:
     branches: [main]
@@ -19,8 +21,25 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The release package is app/, so its outputs carry the app-- prefix.
+    outputs:
+      release_created: ${{ steps.release.outputs['app--release_created'] }}
+      tag_name: ${{ steps.release.outputs['app--tag_name'] }}
     steps:
       - uses: googleapis/release-please-action@v4
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # A release made with the default token can't trigger other workflows, so
+  # the deploy is called from here.
+  deploy:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.release-please.outputs.tag_name }}
+    secrets: inherit

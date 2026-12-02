@@ -676,10 +676,13 @@ This builds the Deploys flow in the roadmap (#19).
   `preview` profile in `eas.json` builds to the `preview` channel. A build
   only takes updates made for its own fingerprint, so a JS update can never
   reach a build with different native code.
-* **When.** `.github/workflows/deploy.yml` runs after the CI workflow
-  succeeds on a push to `main`, or by hand. It skips with a note when the
-  `EXPO_TOKEN` secret is missing, so it is harmless before the account is
-  set up.
+* **When.** Once per release, not on every merge: the user prefers testers
+  to get each version as it is released. `release-please.yml` calls
+  `.github/workflows/deploy.yml` with the new tag when it creates a release;
+  a release made with the default token can't trigger another workflow, so a
+  `release: published` trigger would never fire. It can also be run by hand
+  from the Actions tab. It skips with a note when the `EXPO_TOKEN` secret is
+  missing. (The first version ran after CI on every push to `main`.)
 * **What.** `app/scripts/easDeploy.mjs` resolves the fingerprint with
   `expo-updates runtimeversion:resolve`, reads the last 50 builds with
   `eas build:list` and lets `planDeploy` (`app/scripts/deployPlan.ts`,
@@ -687,7 +690,7 @@ This builds the Deploys flow in the roadmap (#19).
   * The latest `preview` build that hasn't failed or been cancelled has the
     same fingerprint: `eas update` to the `preview` channel.
   * Otherwise `eas build --profile preview --no-wait`, with the message
-    `auto: main <commit>`, so the job doesn't wait for the build queue.
+    `auto: <tag>`, so the job doesn't wait for the build queue.
   * Automatic builds are those messages. Once 10 of them were started on a
     platform this UTC month (cancelled ones don't count), the workflow
     skips the build and says so, leaving 5 for manual builds.

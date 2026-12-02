@@ -51,8 +51,9 @@ the win condition) without a device.
 
 ### Internal builds
 
-Every push to `main` that passes CI runs `.github/workflows/deploy.yml`. It
-compares the app's native fingerprint with the last `preview` build on EAS:
+Every release runs `.github/workflows/deploy.yml`: merging the release PR
+tags the version, and `release-please.yml` then calls the deploy for that
+tag. It compares the app's native fingerprint with the last `preview` build on EAS:
 the same fingerprint publishes an EAS Update to the `preview` channel, which
 installed builds pick up on their next launch, and a different one starts a
 new internal build (an APK on Android). After 10 automatic builds per

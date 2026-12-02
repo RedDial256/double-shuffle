@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Automatic internal deploy for one platform (#19, docs/roadmap.md Deploys).
-// Run by .github/workflows/deploy.yml after CI passes on main:
-//   node scripts/easDeploy.mjs --platform android --commit <sha>
+// Run by .github/workflows/deploy.yml for each release:
+//   node scripts/easDeploy.mjs --platform android --label v0.2.1
 // Needs the EAS CLI on the PATH and EXPO_TOKEN in the environment.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
@@ -17,7 +17,8 @@ import {
 const { values } = parseArgs({
   options: {
     platform: { type: 'string' },
-    commit: { type: 'string', default: 'local' },
+    /** The release tag or commit, for the build or update message. */
+    label: { type: 'string', default: 'local' },
     'dry-run': { type: 'boolean', default: false },
   },
 });
@@ -25,7 +26,10 @@ const platform = values.platform;
 if (platform !== 'android' && platform !== 'ios') {
   throw new Error('--platform must be android or ios');
 }
-const shortCommit = values.commit.slice(0, 7);
+// A tag stays whole; a commit hash is shortened.
+const label = /^[0-9a-f]{40}$/.test(values.label)
+  ? values.label.slice(0, 7)
+  : values.label;
 
 /**
  * Runs a command and returns its standard output, failing loudly.
@@ -75,26 +79,38 @@ summary(`**${platform}**: ${plan.action}. ${plan.reason}`);
 
 if (values['dry-run'] || plan.action === 'skip') process.exit(0);
 
+/**
+ * Runs an EAS command with its output in the job log, which has the build or
+ * update link.
+ * @param {string[]} args
+ */
+function runShown(args) {
+  const result = spawnSync('eas', args, { stdio: 'inherit' });
+  if (result.status !== 0) {
+    throw new Error(`eas ${args.join(' ')} exited with ${result.status}`);
+  }
+}
+
 if (plan.action === 'update') {
-  run('eas', [
+  runShown([
     'update',
     '--channel',
     PREVIEW_PROFILE,
     '--platform',
     platform,
     '--message',
-    `main ${shortCommit}`,
+    label,
     '--non-interactive',
   ]);
 } else {
-  run('eas', [
+  runShown([
     'build',
     '--profile',
     PREVIEW_PROFILE,
     '--platform',
     platform,
     '--message',
-    `${AUTO_BUILD_PREFIX} main ${shortCommit}`,
+    `${AUTO_BUILD_PREFIX} ${label}`,
     '--non-interactive',
     '--no-wait',
   ]);
