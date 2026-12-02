@@ -284,8 +284,7 @@ rotate, both our own and fan-made.
 
 ## Next steps
 
-1. Add the `EXPO_TOKEN` secret so the internal deploy workflow builds
-   0.2.0 (D-35).
+1. Release 0.2.1, which deploys the internal build to testers (D-35).
 2. On that build: the fps measurement and the playtests on a real device,
    tuning with the debug panel (D-34).
 3. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
