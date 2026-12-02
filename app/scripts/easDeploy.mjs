@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// Automatic internal deploy for one platform (#19, docs/roadmap.md Deploys).
+// Run by .github/workflows/deploy.yml after CI passes on main:
+//   node scripts/easDeploy.mjs --platform android --commit <sha>
+// Needs the EAS CLI on the PATH and EXPO_TOKEN in the environment.
+import { spawnSync } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+
+// Node 22 strips the types from deployPlan.ts, which jest also tests.
+import {
+  AUTO_BUILD_PREFIX,
+  planDeploy,
+  PREVIEW_PROFILE,
+} from './deployPlan.ts';
+
+const { values } = parseArgs({
+  options: {
+    platform: { type: 'string' },
+    commit: { type: 'string', default: 'local' },
+    'dry-run': { type: 'boolean', default: false },
+  },
+});
+const platform = values.platform;
+if (platform !== 'android' && platform !== 'ios') {
+  throw new Error('--platform must be android or ios');
+}
+const shortCommit = values.commit.slice(0, 7);
+
+/**
+ * Runs a command and returns its standard output, failing loudly.
+ * @param {string} command
+ * @param {string[]} args
+ * @returns {string}
+ */
+function run(command, args) {
+  const result = spawnSync(command, args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.status !== 0) {
+    throw new Error(
+      `${command} ${args.join(' ')} exited with ${result.status}`
+    );
+  }
+  return result.stdout;
+}
+
+/** @param {string} line */
+function summary(line) {
+  console.log(line);
+  const file = process.env.GITHUB_STEP_SUMMARY;
+  if (file) appendFileSync(file, `${line}\n`);
+}
+
+const { runtimeVersion: fingerprint } = JSON.parse(
+  run('npx', ['expo-updates', 'runtimeversion:resolve', '--platform', platform])
+);
+
+const builds = JSON.parse(
+  run('eas', [
+    'build:list',
+    '--platform',
+    platform,
+    '--limit',
+    '50',
+    '--json',
+    '--non-interactive',
+  ])
+);
+
+const plan = planDeploy({ fingerprint, builds, now: new Date() });
+summary(`**${platform}**: ${plan.action}. ${plan.reason}`);
+
+if (values['dry-run'] || plan.action === 'skip') process.exit(0);
+
+if (plan.action === 'update') {
+  run('eas', [
+    'update',
+    '--channel',
+    PREVIEW_PROFILE,
+    '--platform',
+    platform,
+    '--message',
+    `main ${shortCommit}`,
+    '--non-interactive',
+  ]);
+} else {
+  run('eas', [
+    'build',
+    '--profile',
+    PREVIEW_PROFILE,
+    '--platform',
+    platform,
+    '--message',
+    `${AUTO_BUILD_PREFIX} main ${shortCommit}`,
+    '--non-interactive',
+    '--no-wait',
+  ]);
+}

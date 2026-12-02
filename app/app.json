@@ -30,6 +30,12 @@
     },
     "owner": "reddial",
     "scheme": "doubleshuffle",
-    "plugins": ["expo-router"]
+    "plugins": ["expo-router"],
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/15c96ede-d9f7-45ad-b347-1ff9fc978f08"
+    }
   }
 }

@@ -2,6 +2,13 @@
   "rnsec": "1.4.0",
   "findings": [
     {
+      "key": "EXPO_UPDATES_NO_CODE_SIGNING | app.json | Expo OTA updates enabled without code signing - updates can be tampered with",
+      "ruleId": "EXPO_UPDATES_NO_CODE_SIGNING",
+      "severity": "HIGH",
+      "file": "app.json",
+      "description": "Expo OTA updates enabled without code signing - updates can be tampered with"
+    },
+    {
       "key": "NPM_VULNERABLE_DEPENDENCY | package.json | Vulnerability in expo (moderate)",
       "ruleId": "NPM_VULNERABLE_DEPENDENCY",
       "severity": "MEDIUM",

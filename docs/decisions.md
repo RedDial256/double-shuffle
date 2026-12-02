@@ -667,3 +667,37 @@ point-of-view throw, bumpers and the throw spread. The rest of M2 moves to
 check and tests in CI. The frame rate on a mid-range Android phone (#15) is
 measured on the 0.2.0 build, so it covers the game players actually get, and
 any performance fix it calls for ships in 0.2.1 or 0.3.0.
+## D-35 — Automatic internal deploys
+
+This builds the Deploys flow in the roadmap (#19).
+
+* **App side.** `expo-updates` is installed. `app.json` sets the
+  `fingerprint` runtime version policy and the EAS Update URL, and the
+  `preview` profile in `eas.json` builds to the `preview` channel. A build
+  only takes updates made for its own fingerprint, so a JS update can never
+  reach a build with different native code.
+* **When.** `.github/workflows/deploy.yml` runs after the CI workflow
+  succeeds on a push to `main`, or by hand. It skips with a note when the
+  `EXPO_TOKEN` secret is missing, so it is harmless before the account is
+  set up.
+* **What.** `app/scripts/easDeploy.mjs` resolves the fingerprint with
+  `expo-updates runtimeversion:resolve`, reads the last 50 builds with
+  `eas build:list` and lets `planDeploy` (`app/scripts/deployPlan.ts`,
+  tested with Jest) decide:
+  * The latest `preview` build that hasn't failed or been cancelled has the
+    same fingerprint: `eas update` to the `preview` channel.
+  * Otherwise `eas build --profile preview --no-wait`, with the message
+    `auto: main <commit>`, so the job doesn't wait for the build queue.
+  * Automatic builds are those messages. Once 10 of them were started on a
+    platform this UTC month (cancelled ones don't count), the workflow
+    skips the build and says so, leaving 5 for manual builds.
+* **iOS** runs only when the repository variable `EAS_IOS_ENABLED` is
+  `true`, since ad hoc builds need an Apple Developer account.
+* **Why a script in Node, not TypeScript with tsx:** Node 22 runs
+  `deployPlan.ts` directly by stripping its types, so the workflow needs no
+  extra dependency, and Jest tests the same file.
+* **Unsigned updates, for now.** rnsec flags `EXPO_UPDATES_NO_CODE_SIGNING`
+  as HIGH, and it is in the baseline on purpose. EAS Update code signing
+  needs a paid EAS plan, the updates only reach internal preview builds
+  over HTTPS from Expo's servers, and the risk it guards against is a
+  tampered update. Revisit before store builds in M5.

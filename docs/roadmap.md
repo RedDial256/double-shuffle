@@ -126,8 +126,6 @@ Part of 0.2.1, after 0.2.0 ships.
 * Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
   `windBlastImpulse`, the `throwPull*` settings, the hit-point numbers, `cubeBounce`,
   `wallBounce`, and the bumper counts, lifetimes and spawn delay (D-31).
-* Automatic internal deploys in place (see Deploys), so playtests use real
-  builds.
 * At least 5 two-player playtest sessions, with findings logged in
   `decisions.md`.
 
@@ -176,9 +174,9 @@ and vibration.
 
 ## Deploys
 
-Until M5, deploys are internal EAS builds only, not store tracks. Set this up
-at the end of M1. Until then, internal Android builds are manual
-(`eas build --profile preview`, D-23).
+Until M5, deploys are internal EAS builds only, not store tracks. The flow
+below runs in `.github/workflows/deploy.yml` (D-35); README (Internal builds)
+has the setup and the manual commands.
 
 **EAS Free plan limits** ([pricing](https://expo.dev/pricing),
 [FAQ](https://docs.expo.dev/billing/faq/), checked 2026-11-26):
@@ -197,7 +195,8 @@ Builds that fail within 3 minutes don't count (up to 10 a month, Free only;
 **Flow until M5:**
 
 1. A push to `main` runs CI (tsc, lint, tests) on GitHub Actions.
-2. If it passes, compute the project's native fingerprint (`@expo/fingerprint`).
+2. If it passes, compute the native fingerprint, the `fingerprint` runtime
+   version (`expo-updates runtimeversion:resolve`).
 3. Same fingerprint as the last build: publish `eas update` to the `preview`
    channel. Existing builds pick it up, and no build is used.
 4. Different fingerprint: `eas build --profile preview` with
