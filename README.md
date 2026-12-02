@@ -49,6 +49,36 @@ Before calling a change done, run `npm run typecheck` and `npm test` from
 the engine (throws, turns, rounds, wind charges, the Round Killer, knockouts and
 the win condition) without a device.
 
+### Internal builds
+
+Every push to `main` that passes CI runs `.github/workflows/deploy.yml`. It
+compares the app's native fingerprint with the last `preview` build on EAS:
+the same fingerprint publishes an EAS Update to the `preview` channel, which
+installed builds pick up on their next launch, and a different one starts a
+new internal build (an APK on Android). After 10 automatic builds per
+platform in a month it stops building, which leaves 5 of the Free plan's 15
+for manual builds. The logic is in `app/scripts/deployPlan.ts`.
+
+Setup, once:
+
+* Create an access token at expo.dev (Account settings, Access tokens) and
+  add it to the repository as the `EXPO_TOKEN` Actions secret. Without it the
+  workflow skips the deploy.
+* For iOS, once there is an Apple Developer account and the test iPhones are
+  registered (`npx eas-cli@latest device:create`), set the repository
+  variable `EAS_IOS_ENABLED` to `true`.
+
+Manual builds, from `app/` and signed in with `npx eas-cli@latest login`:
+
+```sh
+npx eas-cli@latest build --profile preview --platform android   # in the cloud, uses quota
+npx eas-cli@latest build --profile preview --platform android --local   # on this machine, no quota
+npx eas-cli@latest update --channel preview --message "what changed"   # JS-only change
+```
+
+The workflow can also be started by hand from the Actions tab (Internal
+deploy, Run workflow).
+
 `app/scripts/sim.ts` plays a whole match headlessly with random throws and
 prints the round summaries, which is handy for checking pacing after changing
 the numbers (run it with any TypeScript runner, for example

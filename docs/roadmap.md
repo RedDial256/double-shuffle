@@ -123,8 +123,6 @@ Part of 0.2.1, after 0.2.0 ships.
 * Measure performance on a mid-range Android phone, on the 0.2.0 build.
   Below 60 fps, move the loop to Reanimated's `useFrameCallback` or cut
   per-frame allocations, in 0.2.1 or 0.3.0.
-* Automatic internal deploys in place (see Deploys), so playtests use real
-  builds.
 * At least 5 two-player playtest sessions, with findings logged in
   `decisions.md`.
 
@@ -173,9 +171,9 @@ and vibration.
 
 ## Deploys
 
-Until M5, deploys are internal EAS builds only, not store tracks. Set this up
-at the end of M1. Until then, internal Android builds are manual
-(`eas build --profile preview`, D-23).
+Until M5, deploys are internal EAS builds only, not store tracks. The flow
+below runs in `.github/workflows/deploy.yml` (D-35); README (Internal builds)
+has the setup and the manual commands.
 
 **EAS Free plan limits** ([pricing](https://expo.dev/pricing),
 [FAQ](https://docs.expo.dev/billing/faq/), checked 2026-11-26):
@@ -194,7 +192,8 @@ Builds that fail within 3 minutes don't count (up to 10 a month, Free only;
 **Flow until M5:**
 
 1. A push to `main` runs CI (tsc, lint, tests) on GitHub Actions.
-2. If it passes, compute the project's native fingerprint (`@expo/fingerprint`).
+2. If it passes, compute the native fingerprint, the `fingerprint` runtime
+   version (`expo-updates runtimeversion:resolve`).
 3. Same fingerprint as the last build: publish `eas update` to the `preview`
    channel. Existing builds pick it up, and no build is used.
 4. Different fingerprint: `eas build --profile preview` with
@@ -285,7 +284,8 @@ rotate, both our own and fan-made.
 
 ## Next steps
 
-1. Release 0.2.0 and make an internal EAS build of it.
-2. On that build: the fps measurement and the playtests on a real device.
-3. 0.2.1: the debug panel and the automatic internal deploys.
-4. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
+1. Add the `EXPO_TOKEN` secret so the internal deploy workflow builds
+   0.2.0 (D-35).
+2. On that build: the fps measurement and the playtests on a real device,
+   tuning with the debug panel (D-34).
+3. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
