@@ -79,13 +79,19 @@ put it at the end of the squash commit's message when merging.
 
 ## Internal test builds
 
-Until the automatic deploys of issue #19, an internal Android build is made by
-hand from `app/`, logged in to the project's Expo account:
+Merging the release PR also deploys the release to testers (D-35):
+`release-please.yml` calls `deploy.yml` with the new tag. If the native code
+is unchanged since the last `preview` build, the release goes out as an EAS
+Update that installed builds download on their next launch. Otherwise EAS
+builds a new APK; its link and QR code are in the "Internal deploy" job log
+and on expo.dev. Testers open the link on the phone and allow installs from
+unknown sources.
+
+To build by hand from `app/`, logged in to the project's Expo account:
 
 ```bash
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-EAS prints a link and a QR code for the APK. Testers open it on the phone and
-allow installs from unknown sources. Each build uses one of the Free plan's 15
-Android builds a month (`roadmap.md`, Deploys).
+Each build uses one of the Free plan's 15 Android builds a month
+(`roadmap.md`, Deploys).
