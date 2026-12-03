@@ -7,18 +7,22 @@ import { colors } from '../theme';
 import { GameEngineProvider } from '../ui/GameEngineContext';
 
 /** A card from Home, a modal when the route was opened from Pause. */
-function pageOrModalFromPause({ route }: { route: { params?: object } }): {
+const pageOrModalFromPause = ({
+  route,
+}: {
+  route: { params?: object };
+}): {
   presentation: 'modal' | 'card';
-} {
+} => {
   return {
     presentation:
       (route.params as { from?: string } | undefined)?.from === 'pause'
         ? 'modal'
         : 'card',
   };
-}
+};
 
-export default function RootLayout() {
+const RootLayout = () => {
   return (
     <GestureHandlerRootView style={rootStyle}>
       <GameEngineProvider>
@@ -54,6 +58,8 @@ export default function RootLayout() {
       </GameEngineProvider>
     </GestureHandlerRootView>
   );
-}
+};
+
+export default RootLayout;
 
 const rootStyle = { flex: 1 } as const;

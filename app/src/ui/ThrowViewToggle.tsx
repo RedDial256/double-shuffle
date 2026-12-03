@@ -9,7 +9,7 @@ import { useSettingsStore } from './settingsStore';
  * panel under the board, or a pull-back on the board itself (D-30). The
  * choice is saved with the settings.
  */
-export function ThrowViewToggle() {
+export const ThrowViewToggle = () => {
   const throwView = useSettingsStore((state) => state.throwView);
   const setThrowView = useSettingsStore((state) => state.setThrowView);
   const onStick = throwView === 'stick';
@@ -26,7 +26,7 @@ export function ThrowViewToggle() {
       <Text style={styles.label}>{onStick ? 'Board aim' : 'Stick view'}</Text>
     </Pressable>
   );
-}
+};
 
 const styles = StyleSheet.create({
   button: {

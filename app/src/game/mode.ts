@@ -6,7 +6,7 @@
  */
 import { px } from './config';
 
-export interface GameMode {
+export type GameMode = {
   /** Stable identifier, for saving the last mode and for analytics. */
   id: string;
   name: string;
@@ -35,7 +35,7 @@ export interface GameMode {
    * keep appearing and vanishing through the match (D-31).
    */
   bumpers: number;
-}
+};
 
 /** Whether a mode puts bumpers on the ice. */
 export const hasBumpers = (mode: Readonly<GameMode>) => mode.bumpers > 0;
@@ -99,14 +99,14 @@ export const windStrengths = {
 export type WindStrength = keyof typeof windStrengths;
 
 /** The options a player can set in the Custom mode. */
-export interface CustomSettings {
+export type CustomSettings = {
   targetScore: number;
   cubesPerRound: number;
   windChargesPerThrow: number;
   windStrength: WindStrength;
   /** Most bumpers on the ice at once; 0 turns them off. */
   bumpers: number;
-}
+};
 
 /**
  * Safe limits for each Custom option. Beyond these the HUD runs out of room
@@ -142,9 +142,9 @@ const clampToLimit = (
  * Brings Custom settings within the safe limits. Also used on settings read
  * back from the device, which may be from an older version or edited.
  */
-export function clampCustomSettings(
+export const clampCustomSettings = (
   settings: Partial<CustomSettings>
-): CustomSettings {
+): CustomSettings => {
   const defaults = defaultCustomSettings;
   return {
     targetScore: clampToLimit(
@@ -172,12 +172,12 @@ export function clampCustomSettings(
       defaults.bumpers
     ),
   };
-}
+};
 
 /** The Custom mode for a set of options, within the safe limits. */
-export function customMode(
+export const customMode = (
   settings: Partial<CustomSettings>
-): Readonly<GameMode> {
+): Readonly<GameMode> => {
   const safe = clampCustomSettings(settings);
   const wind = windStrengths[safe.windStrength];
   return Object.freeze({
@@ -191,4 +191,4 @@ export function customMode(
     windBlastImpulse: classicMode.windBlastImpulse * wind.impulse,
     bumpers: safe.bumpers,
   });
-}
+};

@@ -37,7 +37,7 @@ const label = /^[0-9a-f]{40}$/.test(values.label)
  * @param {string[]} args
  * @returns {string}
  */
-function run(command, args) {
+const run = (command, args) => {
   const result = spawnSync(command, args, {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
@@ -49,14 +49,14 @@ function run(command, args) {
     );
   }
   return result.stdout;
-}
+};
 
 /** @param {string} line */
-function summary(line) {
+const summary = (line) => {
   console.log(line);
   const file = process.env.GITHUB_STEP_SUMMARY;
   if (file) appendFileSync(file, `${line}\n`);
-}
+};
 
 const { runtimeVersion: fingerprint } = JSON.parse(
   run('npx', ['expo-updates', 'runtimeversion:resolve', '--platform', platform])
@@ -84,12 +84,12 @@ if (values['dry-run'] || plan.action === 'skip') process.exit(0);
  * update link.
  * @param {string[]} args
  */
-function runShown(args) {
+const runShown = (args) => {
   const result = spawnSync('eas', args, { stdio: 'inherit' });
   if (result.status !== 0) {
     throw new Error(`eas ${args.join(' ')} exited with ${result.status}`);
   }
-}
+};
 
 if (plan.action === 'update') {
   runShown([

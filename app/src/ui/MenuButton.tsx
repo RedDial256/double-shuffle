@@ -6,7 +6,7 @@ import { colors, opacity, radii, spacing, textVariants } from '../theme';
  * A full-width menu button. `primary` is the main action on a screen (filled
  * with the accent colour); `secondary` is outlined.
  */
-export function MenuButton({
+export const MenuButton = ({
   label,
   onPress,
   variant = 'secondary',
@@ -16,7 +16,7 @@ export function MenuButton({
   onPress: () => void;
   variant?: 'primary' | 'secondary';
   accessibilityHint?: string;
-}) {
+}) => {
   const isPrimary = variant === 'primary';
   return (
     <Pressable
@@ -33,7 +33,7 @@ export function MenuButton({
       </Text>
     </Pressable>
   );
-}
+};
 
 const styles = StyleSheet.create({
   button: {

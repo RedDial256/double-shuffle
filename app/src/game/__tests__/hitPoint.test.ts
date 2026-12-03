@@ -114,7 +114,7 @@ describe('shotFromHit', () => {
 });
 
 /** Throws straight at `power` with a hit point and returns where it settles. */
-function settleAfter(hitPoint: HitPoint, power = 0.5) {
+const settleAfter = (hitPoint: HitPoint, power = 0.5) => {
   const engine = new GameEngine();
   engine.random = steady;
   // Throws go exactly where they are aimed (D-32).
@@ -127,7 +127,7 @@ function settleAfter(hitPoint: HitPoint, power = 0.5) {
     elapsed += 1 / 60;
   }
   return { x: cube.x, y: cube.y, state: cube.state };
-}
+};
 
 describe('engine hit points', () => {
   it('curves the throw away from the side that was hit', () => {

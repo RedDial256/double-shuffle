@@ -10,13 +10,13 @@ import { useSettingsStore } from './settingsStore';
 import { useThrowStore } from './throwStore';
 
 /** How screen pixels map onto the board's world coordinates. */
-export interface BoardTransform {
+export type BoardTransform = {
   scale: number;
   ox: number;
   oy: number;
   /** Height of the board's touch area in screen pixels. */
   height: number;
-}
+};
 
 /** A pull-back shorter than this power is a slip, not a throw. */
 const MIN_BOARD_THROW_POWER = 0.02;
@@ -32,7 +32,10 @@ type TouchMode = 'none' | 'placing' | 'aiming';
  *    and letting go throws (docs/decisions.md D-30);
  *  - while a cube slides, a touch fires the wind-charge dispenser nearest it.
  */
-export function useBoardGesture(engine: GameEngine, transform: BoardTransform) {
+export const useBoardGesture = (
+  engine: GameEngine,
+  transform: BoardTransform
+) => {
   const transformRef = useRef(transform);
   // Keep the latest layout for the handlers without rebuilding the gesture.
   useLayoutEffect(() => {
@@ -115,4 +118,4 @@ export function useBoardGesture(engine: GameEngine, transform: BoardTransform) {
       }
     },
   });
-}
+};

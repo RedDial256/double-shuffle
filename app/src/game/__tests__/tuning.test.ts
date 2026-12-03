@@ -20,11 +20,11 @@ const knob = (key: string): TuningKnob => {
   return found;
 };
 
-function newEngine() {
+const newEngine = () => {
   const engine = new GameEngine();
   engine.startMatch(classicMode);
   return engine;
-}
+};
 
 let engine = newEngine();
 

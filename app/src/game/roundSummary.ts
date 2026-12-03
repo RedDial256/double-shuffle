@@ -5,7 +5,7 @@
 import { config } from './config';
 import type { RoundResult } from './scoring';
 
-export interface TeamSummary {
+export type TeamSummary = {
   team: number;
   name: string;
   /** Points from cubes, before penalties. */
@@ -18,21 +18,21 @@ export interface TeamSummary {
   net: number;
   /** Match score after the round. */
   total: number;
-}
+};
 
-export interface RoundSummary {
+export type RoundSummary = {
   /** 1-based round number. */
   round: number;
   headline: string;
   leader: number;
   teams: [TeamSummary, TeamSummary];
-}
+};
 
-export function summariseRound(
+export const summariseRound = (
   result: RoundResult,
   round: number,
   totals: [number, number]
-): RoundSummary {
+): RoundSummary => {
   const teams = [0, 1].map((team): TeamSummary => {
     const cubeValues =
       team === result.leader
@@ -55,17 +55,17 @@ export function summariseRound(
       : `${config.teamNames[result.leader]} holds the front`;
 
   return { round, headline, leader: result.leader, teams };
-}
+};
 
 /** "3 + 2 = 5", "4", or "no cubes scored". */
-export function describeCubes(teamSummary: TeamSummary): string {
+export const describeCubes = (teamSummary: TeamSummary): string => {
   if (teamSummary.cubeValues.length === 0) return 'no cubes scored';
   if (teamSummary.cubeValues.length === 1) {
     return `${teamSummary.scored} from 1 cube`;
   }
   return `${teamSummary.cubeValues.join(' + ')} = ${teamSummary.scored}`;
-}
+};
 
-export function formatSigned(points: number): string {
+export const formatSigned = (points: number): string => {
   return points > 0 ? `+${points}` : points < 0 ? `−${-points}` : '0';
-}
+};

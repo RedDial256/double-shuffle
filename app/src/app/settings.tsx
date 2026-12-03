@@ -14,7 +14,7 @@ import { useSettingsStore } from '../ui/settingsStore';
  * and haptics themselves arrive with M4; the toggles are saved now so the
  * player's choice is already there when they do.
  */
-export default function SettingsScreen() {
+const SettingsScreen = () => {
   // The full version, including any pre-release label (app.config.ts).
   const version = Constants.expoConfig?.version ?? 'unknown';
   const soundEnabled = useSettingsStore((state) => state.soundEnabled);
@@ -44,9 +44,11 @@ export default function SettingsScreen() {
       </View>
     </SafeAreaView>
   );
-}
+};
 
-function ToggleRow({
+export default SettingsScreen;
+
+const ToggleRow = ({
   label,
   value,
   onValueChange,
@@ -54,7 +56,7 @@ function ToggleRow({
   label: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
-}) {
+}) => {
   return (
     <View style={styles.row}>
       <Text style={styles.value}>{label}</Text>
@@ -67,7 +69,7 @@ function ToggleRow({
       />
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },

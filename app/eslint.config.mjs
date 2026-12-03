@@ -26,6 +26,19 @@ export default [
       // Variables and functions get names that say what they are for. Object
       // properties are left alone so data like `x`/`y` and library APIs pass.
       'id-length': ['warn', { min: 2, properties: 'never', exceptions: ['_'] }],
+      // Object shapes are declared with `type`, never `interface`.
+      '@typescript-eslint/consistent-type-definitions': ['warn', 'type'],
+      // Functions, React components included, are arrow functions assigned
+      // to a const. `allowArrowFunctions` keeps `export default` arrows legal.
+      'func-style': ['warn', 'expression'],
+      'prefer-arrow-callback': 'warn',
+      'react/function-component-definition': [
+        'warn',
+        {
+          namedComponents: 'arrow-function',
+          unnamedComponents: 'arrow-function',
+        },
+      ],
     },
   },
 ];

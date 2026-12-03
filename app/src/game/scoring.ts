@@ -8,19 +8,19 @@ export type CubeState =
   'racked' | 'live' | 'settled' | 'off_the_back' | 'killed_back';
 
 /** The slice of a cube that scoring needs. */
-export interface ScorableCube {
+export type ScorableCube = {
   team: number;
   state: CubeState;
   knockedBack: boolean;
   /** Y of the cube's furthest-forward point, rotation included. */
   forwardEdgeY: number;
-}
+};
 
 export const isOnBoard = (cube: ScorableCube) =>
   cube.state === 'racked' || cube.state === 'live' || cube.state === 'settled';
 
 /** Points a cube is worth on its own, ignoring who leads. 0 = no band. */
-export function zoneValue(cube: ScorableCube): number {
+export const zoneValue = (cube: ScorableCube): number => {
   if (!isOnBoard(cube)) return 0;
   const lead = cube.forwardEdgeY;
   const far = yIceFar();
@@ -33,9 +33,9 @@ export function zoneValue(cube: ScorableCube): number {
   if (depth < config.band * 2) return 2;
   if (depth < config.band * 3) return 1;
   return 0;
-}
+};
 
-export interface RoundResult {
+export type RoundResult = {
   points: [number, number];
   /** Team holding the furthest cube, or -1. */
   leader: number;
@@ -45,9 +45,9 @@ export interface RoundResult {
   /** Points each cube in `scoring` earned, in the same order. */
   scoringValues: number[];
   summary: string;
-}
+};
 
-export function scoreRound(cubes: ScorableCube[]): RoundResult {
+export const scoreRound = (cubes: ScorableCube[]): RoundResult => {
   const points: [number, number] = [0, 0];
   const penalties: [number, number] = [0, 0];
   const scoring: ScorableCube[] = [];
@@ -97,13 +97,13 @@ export function scoreRound(cubes: ScorableCube[]): RoundResult {
     scoringValues,
     summary: summarise(points, penalties, leader),
   };
-}
+};
 
-function summarise(
+const summarise = (
   points: [number, number],
   penalties: [number, number],
   leader: number
-): string {
+): string => {
   const parts = [0, 1].map((team) => {
     const sign = points[team] >= 0 ? '+' : '';
     let line = `${config.teamNames[team]} ${sign}${points[team]}`;
@@ -113,4 +113,4 @@ function summarise(
   const head =
     leader === -1 ? 'Blank end' : `${config.teamNames[leader]} holds`;
   return `${head} — ${parts.join(', ')}`;
-}
+};

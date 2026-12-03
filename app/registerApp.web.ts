@@ -8,9 +8,9 @@ import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
 //
 // This file must stay web-only: canvaskit-wasm imports Node's `fs`, which
 // breaks native bundles.
-export function registerApp() {
+export const registerApp = () => {
   LoadSkiaWeb({ locateFile: (file: string) => `/${file}` }).then(() =>
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('expo-router/entry')
   );
-}
+};

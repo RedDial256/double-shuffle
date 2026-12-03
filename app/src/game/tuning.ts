@@ -8,7 +8,7 @@ import type { GameMode } from './mode';
  * until the app reloads; knobs on the match's mode last until a new match
  * starts from the menu. None of it is saved.
  */
-export interface TuningKnob {
+export type TuningKnob = {
   /** Where the value lives in code, for copying good values back. */
   source: 'config.ts' | 'mode.ts';
   /** The field's name in that file. */
@@ -21,7 +21,7 @@ export interface TuningKnob {
   decimals: number;
   read: (engine: GameEngine) => number;
   write: (engine: GameEngine, value: number) => void;
-}
+};
 
 type ConfigNumberKey = {
   [Key in keyof typeof config]: (typeof config)[Key] extends number
@@ -33,22 +33,22 @@ type ModeNumberKey = 'windBlastImpulse' | 'bumpers';
 
 type RangeKey = 'bumperLifetimeSeconds' | 'bumperSpawnDelaySeconds';
 
-interface KnobRange {
+type KnobRange = {
   label: string;
   step: number;
   min: number;
   max: number;
   decimals: number;
-}
+};
 
 /** The writable view of `config`, for the knobs only. */
 const tunableConfig = config as Record<string, unknown>;
 
-function configKnob(
+const configKnob = (
   key: ConfigNumberKey,
   range: KnobRange,
   afterWrite?: (engine: GameEngine) => void
-): TuningKnob {
+): TuningKnob => {
   return {
     source: 'config.ts',
     key,
@@ -59,13 +59,13 @@ function configKnob(
       afterWrite?.(engine);
     },
   };
-}
+};
 
-function rangeKnob(
+const rangeKnob = (
   key: RangeKey,
   end: 'min' | 'max',
   range: KnobRange
-): TuningKnob {
+): TuningKnob => {
   return {
     source: 'config.ts',
     key: `${key}.${end}`,
@@ -75,9 +75,9 @@ function rangeKnob(
       tunableConfig[key] = { ...config[key], [end]: value };
     },
   };
-}
+};
 
-function modeKnob(key: ModeNumberKey, range: KnobRange): TuningKnob {
+const modeKnob = (key: ModeNumberKey, range: KnobRange): TuningKnob => {
   return {
     source: 'mode.ts',
     key,
@@ -91,7 +91,7 @@ function modeKnob(key: ModeNumberKey, range: KnobRange): TuningKnob {
       }) as Readonly<GameMode>;
     },
   };
-}
+};
 
 const refreshMaterials = (engine: GameEngine) => engine.refreshMaterials();
 
@@ -215,45 +215,53 @@ const snap = (knob: TuningKnob, value: number) =>
   Math.round(value / knob.step) * knob.step;
 
 /** Sets a knob, kept within its range, and remembers where it started. */
-export function setKnob(engine: GameEngine, knob: TuningKnob, value: number) {
+export const setKnob = (
+  engine: GameEngine,
+  knob: TuningKnob,
+  value: number
+) => {
   if (!originals.has(knob.key)) originals.set(knob.key, knob.read(engine));
   const clamped = Math.max(knob.min, Math.min(knob.max, snap(knob, value)));
   knob.write(engine, clamped);
-}
+};
 
 /** Moves a knob by whole steps: 1 up, -1 down. */
-export function stepKnob(engine: GameEngine, knob: TuningKnob, steps: number) {
+export const stepKnob = (
+  engine: GameEngine,
+  knob: TuningKnob,
+  steps: number
+) => {
   setKnob(engine, knob, knob.read(engine) + steps * knob.step);
-}
+};
 
 /** Whether a knob differs from where it started. */
-export function isKnobChanged(engine: GameEngine, knob: TuningKnob) {
+export const isKnobChanged = (engine: GameEngine, knob: TuningKnob) => {
   const original = originals.get(knob.key);
   return original !== undefined && original !== knob.read(engine);
-}
+};
 
 /** Puts one knob back where it started. */
-export function resetKnob(engine: GameEngine, knob: TuningKnob) {
+export const resetKnob = (engine: GameEngine, knob: TuningKnob) => {
   const original = originals.get(knob.key);
   if (original === undefined) return;
   knob.write(engine, original);
   originals.delete(knob.key);
-}
+};
 
 /** Puts every knob the panel changed back where it started. */
-export function resetKnobs(engine: GameEngine) {
+export const resetKnobs = (engine: GameEngine) => {
   for (const knob of tuningKnobs) {
     const original = originals.get(knob.key);
     if (original !== undefined) knob.write(engine, original);
   }
   originals.clear();
-}
+};
 
 /**
  * Every knob as `file: key = value` lines, changed ones marked with `*`, so a
  * good set of values can be pasted into an issue and copied back into code.
  */
-export function formatKnobs(engine: GameEngine): string {
+export const formatKnobs = (engine: GameEngine): string => {
   return tuningKnobs
     .map((knob) => {
       const mark = isKnobChanged(engine, knob) ? ' *' : '';
@@ -261,4 +269,4 @@ export function formatKnobs(engine: GameEngine): string {
       return `${knob.source}: ${knob.key} = ${value}${mark}`;
     })
     .join('\n');
-}
+};

@@ -26,37 +26,37 @@ import { noSpread } from '../throwSpread';
 const DT = 1 / 60;
 const CUBE_REACH = 0.5 * Math.SQRT2;
 
-function runWhile(
+const runWhile = (
   engine: GameEngine,
   keepGoing: (engine: GameEngine) => boolean,
   maxSeconds = 60
-) {
+) => {
   for (let elapsed = 0; elapsed < maxSeconds; elapsed += DT) {
     if (!keepGoing(engine)) return;
     engine.update(DT);
   }
   throw new Error(`timed out in phase ${engine.phase}`);
-}
+};
 
-function runFor(
+const runFor = (
   engine: GameEngine,
   seconds: number,
   onStep: (engine: GameEngine) => void = () => {}
-) {
+) => {
   for (let elapsed = 0; elapsed < seconds; elapsed += DT) {
     engine.update(DT);
     onStep(engine);
   }
-}
+};
 
-function seededEngine(mode: Readonly<GameMode>, seed: number) {
+const seededEngine = (mode: Readonly<GameMode>, seed: number) => {
   const engine = new GameEngine();
   // Throws go exactly where they are aimed (D-32).
   engine.spreadRandom = noSpread;
   engine.bumperRandom = seededRandom(seed);
   engine.startMatch(mode);
   return engine;
-}
+};
 
 describe('finding a spot for a bumper', () => {
   it('keeps every bumper in the neutral zone, off the dividers and walls', () => {
@@ -280,7 +280,7 @@ describe('bumpers in a match', () => {
 
   describe('a bumper between a blast and a cube', () => {
     /** Red's cube stops mid-ice; a charge then flies straight at it. */
-    function blastAheadOfStoppedCube(withBumper: boolean) {
+    const blastAheadOfStoppedCube = (withBumper: boolean) => {
       const engine = seededEngine(customMode({ bumpers: 0 }), 3);
       const red = engine.liveCube!;
       engine.launch(0, -1, 0.4);
@@ -315,7 +315,7 @@ describe('bumpers in a match', () => {
       const stoppedAt = red.y;
       runWhile(engine, (game) => game.phase === 'sliding');
       return { red, stoppedAt, charge };
-    }
+    };
 
     it('takes the blast for the cube', () => {
       const { red, stoppedAt, charge } = blastAheadOfStoppedCube(true);

@@ -2,21 +2,21 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, textVariants } from '../theme';
 
-export interface TextPageSection {
+export type TextPageSection = {
   id: string;
   title: string;
   paragraphs: readonly string[];
-}
+};
 
 /**
  * A scrolling page of titled sections, styled with the design tokens: the
  * rulebook and the History page. The book-style look comes in M4.
  */
-export function TextPage({
+export const TextPage = ({
   sections,
 }: {
   sections: readonly TextPageSection[];
-}) {
+}) => {
   return (
     <ScrollView contentContainerStyle={styles.body}>
       {sections.map((section) => (
@@ -33,7 +33,7 @@ export function TextPage({
       ))}
     </ScrollView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   body: { padding: spacing.md, paddingBottom: spacing['3xl'], gap: spacing.lg },

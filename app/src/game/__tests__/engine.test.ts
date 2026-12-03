@@ -10,34 +10,34 @@ import { noSpread } from '../throwSpread';
 
 const DT = 1 / 60;
 
-function run(
+const run = (
   engine: GameEngine,
   until: (engine: GameEngine) => boolean,
   maxSeconds = 60
-) {
+) => {
   for (let elapsed = 0; elapsed < maxSeconds; elapsed += DT) {
     if (until(engine)) return;
     engine.update(DT);
   }
   throw new Error(`timed out in phase ${engine.phase}`);
-}
+};
 
 const runToPhase = (engine: GameEngine, phase: Phase) =>
   run(engine, (game) => game.phase === phase);
 
 /** Throw and wait until the next throw (or the round break) is ready. */
-function throwAndSettle(engine: GameEngine, power: number, dx = 0, dy = -1) {
+const throwAndSettle = (engine: GameEngine, power: number, dx = 0, dy = -1) => {
   engine.launch(dx, dy, power);
   run(engine, (game) => game.phase !== 'sliding');
   run(engine, (game) => game.phase !== 'resolving');
-}
+};
 
-function teleport(cube: Cube, game: number, worldY: number) {
+const teleport = (cube: Cube, game: number, worldY: number) => {
   cube.body.setPosition({ x: game, y: worldY } as never);
   cube.x = game;
   cube.y = worldY;
   cube.forwardEdgeY = worldY - 0.5;
-}
+};
 
 /**
  * Classic without bumpers: these tests aim cubes at exact spots, and a
@@ -46,7 +46,7 @@ function teleport(cube: Cube, game: number, worldY: number) {
  */
 const classicWithoutBumpers: GameMode = { ...classicMode, bumpers: 0 };
 
-function newMatch(mode: GameMode = classicWithoutBumpers) {
+const newMatch = (mode: GameMode = classicWithoutBumpers) => {
   const engine = new GameEngine();
   // Throws go exactly where they are aimed (D-32).
   engine.spreadRandom = noSpread;
@@ -54,7 +54,7 @@ function newMatch(mode: GameMode = classicWithoutBumpers) {
   engine.subscribe((ev) => events.push(ev));
   engine.startMatch(mode);
   return { engine, events };
-}
+};
 
 describe('throwing', () => {
   it('starts a match with Red racked on the starting line', () => {
@@ -100,7 +100,7 @@ describe('throwing', () => {
   });
 
   /** Stops the thrown cube square to the ice with its centre at `worldY`. */
-  function stopCubeAt(worldY: number) {
+  const stopCubeAt = (worldY: number) => {
     const { engine } = newMatch();
     const cube = engine.liveCube!;
     engine.launch(0, -1, 0.3);
@@ -110,7 +110,7 @@ describe('throwing', () => {
     teleport(cube, 0, worldY);
     run(engine, (game) => game.phase !== 'sliding');
     return cube;
-  }
+  };
 
   it('keeps a cube in play while any part of it is still on the ice (D-03)', () => {
     // Centre past the far edge, back edge still on the ice: a 4-pointer.
@@ -216,10 +216,10 @@ describe('turns and rounds', () => {
     const target = classicMode.targetScore;
 
     /** Play out a blank end: every throw falls off the back for 0 points. */
-    function blankEnd(engine: GameEngine) {
+    const blankEnd = (engine: GameEngine) => {
       while (engine.phase === 'aiming') throwAndSettle(engine, 1);
       expect(engine.lastResult?.points).toEqual([0, 0]);
-    }
+    };
 
     // Only the team holding the front scores, so in the Classic rules one
     // team can't overtake the other in a single round. These tests start the
@@ -294,7 +294,7 @@ describe('wind charges', () => {
   });
 
   /** Blast the thrown cube from just in front of it, sending it backwards. */
-  function blastBackwards(engine: GameEngine, cube: Cube) {
+  const blastBackwards = (engine: GameEngine, cube: Cube) => {
     const charge = {
       x: cube.x,
       y: cube.y - 0.6,
@@ -309,7 +309,7 @@ describe('wind charges', () => {
     engine.charges.push(charge);
     engine.update(DT);
     return charge;
-  }
+  };
 
   it('marks the thrown cube knocked back when a blast sends it backwards', () => {
     const { engine } = newMatch();
@@ -335,7 +335,7 @@ describe('wind charges', () => {
   });
 
   /** Red's cube stops where `power` sends it; a clean blast then hits it. */
-  function blastStoppedCube(power: number) {
+  const blastStoppedCube = (power: number) => {
     const { engine } = newMatch();
     const red = engine.liveCube!;
     engine.launch(0, -1, power);
@@ -348,7 +348,7 @@ describe('wind charges', () => {
     blastBackwards(engine, red);
     run(engine, (game) => game.phase !== 'sliding');
     return { red, stoppedAt };
-  }
+  };
 
   it('lets a clean blast send a cube from mid-ice back past the starting line', () => {
     const { red, stoppedAt } = blastStoppedCube(0.4);

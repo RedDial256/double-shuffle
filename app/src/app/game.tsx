@@ -19,7 +19,7 @@ const BOARD_SHARE = 7;
 const PANEL_SHARE = 3;
 
 /** The match itself: the board, the HUD and a way into the Pause menu. */
-export default function GameScreen() {
+const GameScreen = () => {
   const engine = useGameEngine();
   const { selectedMode } = useMatchSetup();
   const throwView = useSettingsStore((state) => state.throwView);
@@ -89,7 +89,9 @@ export default function GameScreen() {
       />
     </SafeAreaView>
   );
-}
+};
+
+export default GameScreen;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },

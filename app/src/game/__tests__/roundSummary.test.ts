@@ -99,14 +99,14 @@ describe('summariseRound', () => {
 
 describe('round break', () => {
   const DT = 1 / 60;
-  function runToPhase(engine: GameEngine, phase: Phase, maxSeconds = 120) {
+  const runToPhase = (engine: GameEngine, phase: Phase, maxSeconds = 120) => {
     for (let elapsed = 0; elapsed < maxSeconds; elapsed += DT) {
       if (engine.phase === phase) return;
       engine.update(DT);
     }
     throw new Error(`timed out in phase ${engine.phase}`);
-  }
-  function playRound(engine: GameEngine) {
+  };
+  const playRound = (engine: GameEngine) => {
     for (
       let throwIndex = 0;
       throwIndex < classicMode.cubesPerRound * 2;
@@ -117,7 +117,7 @@ describe('round break', () => {
       runToPhase(engine, 'resolving');
     }
     runToPhase(engine, 'round_break');
-  }
+  };
 
   it('keeps the summary up for roundBreakDelay, then starts the next round', () => {
     const engine = new GameEngine();

@@ -4,14 +4,14 @@ import type { RoundSummary as Summary } from '../game/roundSummary';
 import { describeCubes, formatSigned } from '../game/roundSummary';
 import { colors, radii, spacing, textVariants } from '../theme';
 
-interface Props {
+type Props = {
   summary: Summary;
   /** Shown as a button when the next round can be started early. */
   onNext?: () => void;
-}
+};
 
 /** End-of-round card: who holds the front, points per team, penalties. */
-export function RoundSummary({ summary, onNext }: Props) {
+export const RoundSummary = ({ summary, onNext }: Props) => {
   return (
     <View style={styles.card}>
       <Text style={styles.round}>Round {summary.round}</Text>
@@ -54,7 +54,7 @@ export function RoundSummary({ summary, onNext }: Props) {
       )}
     </View>
   );
-}
+};
 
 /** The card's share of the screen width, and its cap on wide screens. */
 const CARD_WIDTH = '88%';

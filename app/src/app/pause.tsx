@@ -10,7 +10,7 @@ import { MenuButton } from '../ui/MenuButton';
  * The Pause menu, a modal over the match. The engine stands still while it
  * is open (D-21): sliding cubes, wind charges and round timers all wait.
  */
-export default function PauseScreen() {
+const PauseScreen = () => {
   const engine = useGameEngine();
 
   useEffect(() => {
@@ -67,7 +67,9 @@ export default function PauseScreen() {
       </View>
     </View>
   );
-}
+};
+
+export default PauseScreen;
 
 const styles = StyleSheet.create({
   backdrop: {

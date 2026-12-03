@@ -7,7 +7,7 @@ import { colors, spacing, textVariants } from '../theme';
 import { MenuButton } from '../ui/MenuButton';
 
 /** Home: the first screen, where a match starts. */
-export default function HomeScreen() {
+const HomeScreen = () => {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.titleBlock}>
@@ -28,7 +28,9 @@ export default function HomeScreen() {
       </View>
     </SafeAreaView>
   );
-}
+};
+
+export default HomeScreen;
 
 const styles = StyleSheet.create({
   root: {

@@ -34,7 +34,7 @@ const GRID_LINES = [1 / 3, 2 / 3];
 const STRAIGHT_SHARE = 0.15;
 
 /** Words for what a hit does, for the label beside the cube. */
-export function describeHit(point: HitPoint): string {
+export const describeHit = (point: HitPoint): string => {
   const turn =
     point.horizontal <= -STRAIGHT_SHARE
       ? 'curves right'
@@ -45,7 +45,7 @@ export function describeHit(point: HitPoint): string {
   const gripWords = grip === 'low' ? 'grips' : grip === 'lifted' ? 'skims' : '';
   const parts = [turn, gripWords].filter(Boolean);
   return parts.length ? parts.join(', ') : 'straight';
-}
+};
 
 type TouchMode = 'none' | 'hitting' | 'pulling';
 
@@ -56,7 +56,7 @@ type TouchMode = 'none' | 'hitting' | 'pulling';
  * anywhere else in the panel and let go to throw; the pull's length sets the
  * power.
  */
-export function ThrowPanel({ engine }: { engine: GameEngine }) {
+export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
   useEngineState(engine);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const hitPoint = useThrowStore((state) => state.hitPoint);
@@ -279,7 +279,7 @@ export function ThrowPanel({ engine }: { engine: GameEngine }) {
       </View>
     </GestureDetector>
   );
-}
+};
 
 const styles = StyleSheet.create({
   panel: {

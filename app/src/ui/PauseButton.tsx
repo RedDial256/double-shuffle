@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { colors, radii, spacing, textVariants } from '../theme';
 
 /** Small button in the score band that opens the Pause menu. */
-export function PauseButton({ onPress }: { onPress: () => void }) {
+export const PauseButton = ({ onPress }: { onPress: () => void }) => {
   return (
     <Pressable
       onPress={onPress}
@@ -14,7 +14,7 @@ export function PauseButton({ onPress }: { onPress: () => void }) {
       <Text style={styles.label}>Pause</Text>
     </Pressable>
   );
-}
+};
 
 const styles = StyleSheet.create({
   button: {
