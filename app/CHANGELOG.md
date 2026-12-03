@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/RedDial256/double-shuffle/compare/v0.3.0...v0.4.0) (2026-12-03)
+
+
+### Features
+
+* grow the stick view's stick with the pull until it wraps the cube ([#108](https://github.com/RedDial256/double-shuffle/issues/108)) ([17e35ec](https://github.com/RedDial256/double-shuffle/commit/17e35ecff34ecc012e479f1c7e026e25089b7f62))
+
 ## [0.3.0](https://github.com/RedDial256/double-shuffle/compare/v0.2.0...v0.3.0) (2026-12-03)
 
 
