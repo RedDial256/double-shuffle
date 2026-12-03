@@ -1,0 +1,9 @@
+# A cold CI emulator sometimes shows "Pixel Launcher isn't responding" over
+# the app. Keep waiting on it, which closes the dialog and leaves the app.
+appId: com.reddial.doubleshuffle
+---
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: Wait

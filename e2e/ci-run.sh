@@ -14,6 +14,10 @@ readonly output_dir="${E2E_OUTPUT_DIR:-$E2E_DIR/output}"
 
 mkdir -p "$output_dir"
 adb install -r "$apk_path"
+# Let a freshly booted emulator settle, then close any system dialog (such
+# as a launcher that isn't responding) that would cover the app.
+sleep 20
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
 
 flows=("$@")
 [[ ${#flows[@]} -gt 0 ]] || flows=("$E2E_DIR/flows")
