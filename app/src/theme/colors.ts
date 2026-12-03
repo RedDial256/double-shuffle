@@ -44,7 +44,7 @@ export const colors = {
   scrimStrong: palette.blackAlpha80,
   /** Background of a card over the board, such as the round summary. */
   surface: palette.slate950Alpha93,
-  /** The shuffle stick and the cube's face in the throw panel. */
+  /** The shuffle stick, in the throw panel and behind the cube in board aim. */
   stick: {
     /** Lines of the 3×3 guide on the cube's face. */
     grid: palette.blackAlpha25,

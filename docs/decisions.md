@@ -565,6 +565,14 @@ shooter's point of view).
   `aimDrag*` settings, up to 22° to each side), and the Move cube button
   switches a drag to lining up (D-36). The throw is a centre hit. The choice is
   saved with the settings as `throwView` (`'stick'` or `'board'`).
+  A top-down stick sits behind the cube while lining up, at the user's
+  request. At rest it is narrower than the cube, with its prong tips on the
+  cube's back face. As the pull builds it comes back and grows, and at full
+  power it is a little wider than the cube (1.2 blocks between the prongs),
+  so its prongs reach either side of it. Undoing the pull eases it back to
+  rest; a throw makes it strike forward in 90 ms and fade. It is drawn with
+  Skia and animated with Reanimated, with no new dependency
+  (`src/ui/boardStick.ts`).
 * **What a hit does** (`src/game/hitPoint.ts`, `engine.launch(dx, dy, power,
   hitPoint)`). Each axis runs from -1 to 1, and every effect scales with the
   distance from the centre:

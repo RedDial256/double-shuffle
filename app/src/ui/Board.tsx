@@ -15,7 +15,13 @@ import {
 } from '@shopify/react-native-skia';
 import { GestureDetector } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
-import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
+import {
+  Easing,
+  useDerivedValue,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { bumperScale } from '../game/bumpers';
 import {
@@ -35,6 +41,14 @@ import type { GameEngine } from '../game/engine';
 import { spreadLimit, spreadSigma } from '../game/throwSpread';
 import { colors, opacity as opacityLevels } from '../theme';
 
+import {
+  boardStickOutline,
+  boardStickShape,
+  STICK_FADE_MS,
+  STICK_RETURN_MS,
+  STICK_STRIKE_MS,
+  type StickPoint,
+} from './boardStick';
 import { useSettingsStore } from './settingsStore';
 import { spriteSlots } from './spriteSlots';
 import { useThrowStore } from './throwStore';
@@ -56,6 +70,14 @@ const GUIDE_REACH_SHARE = 0.85;
 const BOLT_RADIUS = 0.5;
 /** Per bumper: x, y, half size, alpha. */
 const BUMPER_STRIDE = 4;
+/** How long the board-aim stick takes to appear, in ms. */
+const STICK_APPEAR_MS = 150;
+
+/**
+ * What the board-aim stick is doing: hidden, at rest behind the cube,
+ * following a pull-back, or striking forward after a throw.
+ */
+type StickPhase = 'hidden' | 'resting' | 'pulling';
 
 const shade = (hex: string, amount: number): string => {
   const packedColor = parseInt(hex.slice(1), 16);
@@ -84,6 +106,12 @@ export const Board = ({ engine }: Props) => {
   useEngineState(engine);
   const frame = useSharedValue<number[]>([]);
   const aim = useSharedValue<number[]>([0, 0, 0, 0, 0, 0]);
+  // The stick behind the cube in board aim: where it points ([cube x, cube
+  // y, throw direction x, direction y]), how far it is pulled back (0 to 1)
+  // and how visible it is.
+  const stickPose = useSharedValue<number[]>([0, 0, 0, -1]);
+  const stickPull = useSharedValue(0);
+  const stickOpacity = useSharedValue(0);
 
   // Fit the ice, the walls and a slice of each platform on screen (D-11,
   // D-27). The rest of the platforms falls outside the canvas.
@@ -98,6 +126,8 @@ export const Board = ({ engine }: Props) => {
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
+    let stickPhase: StickPhase = 'hidden';
+    let stickDirection = { x: 0, y: -1 };
     const loop = (now: number) => {
       engine.update((now - last) / 1000);
       last = now;
@@ -184,11 +214,59 @@ export const Board = ({ engine }: Props) => {
       } else if (aim.value[0] !== 0) {
         aim.value = [0, 0, 0, 0, 0, 0];
       }
+
+      // In board aim a stick sits behind the cube. It follows the pull-back,
+      // eases back to rest when the pull is undone, and strikes forward and
+      // fades when the cube is thrown.
+      const boardShot = useThrowStore.getState().boardShot;
+      const stickShown =
+        engine.phase === 'aiming' &&
+        liveCube !== null &&
+        useSettingsStore.getState().throwView === 'board';
+      if (stickShown && liveCube) {
+        if (stickPhase === 'hidden') {
+          stickDirection = { x: 0, y: -1 };
+          stickPull.value = 0;
+          stickOpacity.value = withTiming(1, { duration: STICK_APPEAR_MS });
+          stickPhase = 'resting';
+        }
+        if (boardShot) {
+          stickDirection = { x: boardShot.directionX, y: boardShot.directionY };
+          // Setting the value directly cancels a return still under way.
+          stickPull.value = boardShot.power;
+          stickPhase = 'pulling';
+        } else if (stickPhase === 'pulling') {
+          stickPull.value = withTiming(0, { duration: STICK_RETURN_MS });
+          stickPhase = 'resting';
+        }
+        stickPose.value = [
+          liveCube.x,
+          liveCube.y,
+          stickDirection.x,
+          stickDirection.y,
+        ];
+      } else if (stickPhase !== 'hidden') {
+        // The pose stays where the cube was, so the stick strikes the spot
+        // the cube left from.
+        if (stickPhase === 'pulling') {
+          stickPull.value = withTiming(0, {
+            duration: STICK_STRIKE_MS,
+            easing: Easing.in(Easing.quad),
+          });
+          stickOpacity.value = withDelay(
+            STICK_STRIKE_MS,
+            withTiming(0, { duration: STICK_FADE_MS })
+          );
+        } else {
+          stickOpacity.value = withTiming(0, { duration: STICK_FADE_MS });
+        }
+        stickPhase = 'hidden';
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [engine, frame, aim]);
+  }, [engine, frame, aim, stickPose, stickPull, stickOpacity]);
 
   const gesture = useBoardGesture(engine, {
     scale,
@@ -321,6 +399,13 @@ export const Board = ({ engine }: Props) => {
               }
             />
           ))}
+
+          {/* The stick in board aim, under the cubes it reaches around */}
+          <BoardStickSprite
+            pose={stickPose}
+            pull={stickPull}
+            opacity={stickOpacity}
+          />
 
           {/* Cubes */}
           {Array.from({ length: slots.cubes }, (_, slotIndex) => (
@@ -500,6 +585,61 @@ const BumperSprite = ({
         style="stroke"
         strokeWidth={0.12}
       />
+    </Group>
+  );
+};
+
+/**
+ * A closed path through `points`, given in the stick's frame, placed on the
+ * board at the cube in `pose` and turned to face the throw.
+ */
+const stickPath = (points: StickPoint[], pose: number[]) => {
+  'worklet';
+  const [cubeX, cubeY, directionX, directionY] = pose;
+  const builder = Skia.PathBuilder.Make();
+  points.forEach((point, pointIndex) => {
+    // Right of the throw is (-directionY, directionX); back is its reverse.
+    const worldX = cubeX - directionY * point.across - directionX * point.back;
+    const worldY = cubeY + directionX * point.across - directionY * point.back;
+    if (pointIndex === 0) builder.moveTo(worldX, worldY);
+    else builder.lineTo(worldX, worldY);
+  });
+  builder.close();
+  return builder.detach();
+};
+
+/**
+ * The shuffle stick behind the cube in board aim (`boardStick.ts`). It comes
+ * back and grows with the pull, and at full power its head wraps the cube.
+ */
+const BoardStickSprite = ({
+  pose,
+  pull,
+  opacity,
+}: {
+  pose: SharedValue<number[]>;
+  pull: SharedValue<number>;
+  opacity: SharedValue<number>;
+}) => {
+  const outline = useDerivedValue(() =>
+    boardStickOutline(boardStickShape(pull.value))
+  );
+  const headPath = useDerivedValue(() =>
+    stickPath(outline.value.head, pose.value)
+  );
+  const shaftPath = useDerivedValue(() =>
+    stickPath(outline.value.shaft, pose.value)
+  );
+  return (
+    <Group opacity={opacity}>
+      <Path path={shaftPath} color={colors.stick.shaft} />
+      <Path
+        path={shaftPath}
+        color={colors.stick.head}
+        style="stroke"
+        strokeWidth={0.06}
+      />
+      <Path path={headPath} color={colors.stick.head} />
     </Group>
   );
 };
