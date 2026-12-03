@@ -70,8 +70,8 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 11 | Empty space beside the rink on tall screens | Decided: crop the platforms so the rink scales up (D-27) | — |
 | 12 | Lining up the cube in board aim | Decided: a Move cube toggle instead of guessing from where the finger lands (D-36) | — |
 | 13 | E2E test tool (Maestro, Detox) and where it runs (EAS Workflows or GitHub Actions) | To investigate (#93) | M4 |
-| 14 | Icons: a library or our own, and where to use them | To investigate (#96, after the #100 inspection) | M4 |
-| 15 | Animations: Lottie or Skia/Reanimated, and where to use them | To investigate (#99, after the #100 inspection) | M4 |
+| 14 | Icons: a library or our own, and where to use them | Decided: pixelarticons drawn with Skia, game icons our own (D-38) | — |
+| 15 | Animations: Lottie or Skia/Reanimated, and where to use them | Decided: Reanimated and Skia, no Lottie (D-39) | — |
 
 ## Milestones
 
@@ -148,20 +148,19 @@ again without touching code.
 * Juice: blast particles, lights filling up, a big Round Killer moment.
 * Accessibility: tell teams apart by shape or pattern, not colour alone;
   readable text sizes.
-* A general UX inspection first, because onboarding, icons and animations
-  overlap: one proposal for all three, then concrete tasks in each issue
-  (#100).
 * Onboarding: a short guided quick game on first launch that teaches the
-  rules step by step, with arrows and a blurred or dimmed background on what
-  matters. Skippable and replayable (#92).
+  rules in seven steps, with a spotlight on what matters and a hand that
+  shows the throw gesture. Skippable and replayable (#92, D-40).
 * E2E tests before each release: first explore the tools (Maestro and Maestro
   Studio, Detox), then run the critical flows in the release flow and deploy
   the preview build only if they pass (#93).
-* Iconography: first explore and propose icons (a library such as
-  `@expo/vector-icons`, Lucide or Phosphor, or our own in the voxel style) and
-  where they go, then add them on the design tokens (#96).
-* Lottie animations (or Skia/Reanimated) for onboarding hints, animated
-  icons and key moments, respecting "reduce motion" (#99).
+* Iconography: an `Icon` component that draws pixelarticons paths with
+  Skia, on new `iconSize` tokens, in the places D-38 lists; configurable
+  team colours and symbols (#96).
+* Motion with Reanimated and Skia for onboarding hints, game feedback and
+  key moments, respecting "reduce motion" (#99, D-39).
+* Order: icons (#96), then motion and the spotlight (#99), then onboarding
+  (#92).
 
 **Done when:** no placeholder rectangles remain, every key moment has sound
 and vibration, a new player learns the rules from the quick game, and a

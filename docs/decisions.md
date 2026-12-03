@@ -778,3 +778,100 @@ This builds the Deploys flow in the roadmap (#19).
   Flashlight. They tap by accessibility label with positions cached per
   screen, so reading the screen never shows in the measurements. If they
   need waits or assertions, Maestro flows are the next step.
+
+## D-38 — Icons from pixelarticons, drawn with Skia
+
+* **The inspection (#100).** Every screen in 0.3.0 was walked through on a
+  phone and a tablet. The app has no icons: Home, Pause and the floating
+  board buttons are words only, the HUD's two rows of lights have no legend,
+  and the New match cards describe each mode in one dense line of capitals.
+* **The choice.** Icons start from [pixelarticons](https://pixelarticons.com)
+  (MIT): about a thousand icons on a 24 × 24 pixel grid, which fits the voxel
+  look. Each icon is one SVG path, so we copy only the paths we use into a
+  data file and draw them with `Skia.Path.MakeFromSVGString` in one `Icon`
+  component. That adds no dependency, and the same component draws on the
+  Skia board and in React Native views. The MIT notice goes in the credits.
+* **Why not the others.** Lucide (ISC) and Phosphor (MIT) are thin, rounded
+  line icons that don't match the pixel look, and ship 23 to 27 MB packages.
+  `@expo/vector-icons` is icon fonts with the same problem, and can't draw in
+  Skia.
+* **Game-specific icons are ours.** The team cube, the bumper, the wind
+  charge and the Round Killer are drawn by us on the same 24 × 24 grid during
+  the art pass; pixelarticons' `box`, `wind` and `bomb` stand in until then.
+* **Where.** Play/Resume `play`, Pause `pause`, Rules `book-open`, History
+  `clock`, Settings `settings-cog`, Back `arrow-left`, Restart `reload`, Quit
+  to Home `home`, Sound `volume-2`/`volume-x`, Haptics `vibrate`, Replay
+  tutorial and help `circle-question`, Board aim `target`, Stick view `hand`,
+  Move cube `arrows-horizontal`, wind charge `wind`, bumper `box`, Round
+  Killer `bomb`, win and target score `trophy`, Next/OK `check`.
+* **Rules.** An icon never replaces the label of an explicit control (D-36).
+  Icon-only buttons (Pause, Back) carry an accessibility label. Sizes are
+  multiples of the grid so the pixels stay sharp: `iconSize` tokens 24, 36
+  and 48.
+* **Team colours and symbols.** Each team gets a symbol as well as a colour,
+  so teams never differ by colour alone. Both can be changed in Settings;
+  the defaults are red and blue, each with its own symbol (ties in with #33).
+
+## D-39 — Motion with Reanimated and Skia, not Lottie
+
+* **The choice.** Animations use Reanimated and Skia, which the app already
+  ships, rather than `lottie-react-native`.
+* **Why.** No new native dependency; colours and timings come from the
+  design tokens (new `duration` and `easing` tokens); the system "reduce
+  motion" setting is read with Reanimated's `useReducedMotion`; and we don't
+  depend on LottieFiles assets, whose Lottie Simple License is neither CC0
+  nor ours. Lottie stays an option only if a designer ever hands us Lottie
+  files.
+* **Where.** The onboarding hints (the three-phase hand, the spotlight
+  arrow, the scoring band numbers lighting up), a pulse on the ice and a
+  blowing wind icon in the wind charge phase, bumpers growing in and
+  shrinking out, score lights filling one by one in the round summary, the
+  Round Killer flash and screen shake (#32), the trophy and pixel confetti
+  on a win, and a slight press on buttons.
+* **Reduce motion.** No shake or confetti, fades only, and the tutorial hand
+  becomes a still picture with an arrow.
+* **Performance.** Animations run as worklets on the UI thread, and the
+  physics stays on the JS thread (D-37). Rerun `perf/run.sh` before and
+  after.
+
+## D-40 — Onboarding: a guided quick game in seven steps
+
+* **Entry.** On first launch Play offers "First time? Learn in 2 minutes"
+  with Learn and Skip. Afterwards it lives on Home (help icon) and in
+  Settings (Replay tutorial). Finished or skipped is saved in the settings
+  store.
+* **The match.** A Tutorial mode: 2 cubes a team, first to 3, 1 wind charge,
+  bumpers only from round 2. Blue throws scripted shots; the player throws
+  Red freely. A cube that stops short or slides off gets a hint ("pull
+  harder") and the throw is retried without counting. Free throws with
+  guidance answer the open question in #92, because they feel like the game.
+* **Steps.**
+  1. The rink: spotlight on the scoring bands, the numbers 1, 2, 3 light up
+     one by one.
+  2. Throwing: spotlight on the throw panel, and a hand shows the gesture in
+     three phases, in a loop: an open hand over the cube, one finger comes
+     down and touches the cube, the finger drags down to pull the stick and
+     lets go. The step waits for the player's throw.
+  3. Aiming: touching the side of the cube curves the throw; spotlight on
+     the label that changes ("curves left").
+  4. Wind charges: after Blue's throw, the player fires: spotlight on the
+     ice, the hand taps, the wind counter is highlighted.
+  5. Scoring: at the end of the round, spotlight on the summary and an arrow
+     to the cube furthest forward.
+  6. Bumpers: in round 2 a bumper appears, with a spotlight and its
+     animation.
+  7. Round Killer and winning: a short explanation with the bomb and trophy
+     icons, ending on "Play for real".
+* **The `Spotlight` component.** A dimmed layer (the `scrim` token) with a
+  cut-out drawn in Skia, not a blur, which is costly on a mid-range Android
+  phone and can be tried later. An animated arrow, a caption of at most two
+  lines, and Next and Skip always visible (D-36). The step text is data next
+  to `app/src/ui/rulebook.ts`, with tests for order and text.
+* **Other findings for the same issues.** The scoring bands get their
+  numbers drawn on the ice; the HUD gets a cube icon before the cubes left
+  and a trophy at the end of the score lights; the wind charge phase gets a
+  banner with the wind icon and a counter; the stick-view prompt gets
+  shorter. The tablet layout (the rink fills about 38% of the width) is left
+  for the art pass.
+* **Order.** Icons first (#96), then the motion pieces and the `Spotlight`
+  (#99), then the onboarding that uses both (#92).
