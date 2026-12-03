@@ -13,3 +13,6 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Research references: other people's images, kept locally only (docs/assets.md)
+/docs/reference/

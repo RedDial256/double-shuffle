@@ -26,6 +26,18 @@ rather than striking it out, and put the reasoning for decisions in
   by the widest label, so they look uniform and none resizes when its label
   changes.
 
+## Assets and licences
+
+* Every image, texture, sound, font, icon or animation must be original or
+  under a licence that allows it (CC0, CC BY with credit, OFL), and is listed
+  in `docs/assets.md` in the same PR (D-38).
+* Never use Minecraft assets, not even shuffled, recoloured, traced or
+  filtered: an altered asset is still a derivative work. The user raised this
+  and wants it treated as a hard rule.
+* The repository is public: don't commit screenshots, wiki captures or other
+  people's images. Research references live in `docs/reference/`, which git
+  ignores.
+
 ## Workflow
 
 * Do code work on a branch, in a git worktree. Never edit the main checkout

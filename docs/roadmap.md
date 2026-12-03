@@ -72,6 +72,8 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 13 | E2E test tool (Maestro, Detox) and where it runs (EAS Workflows or GitHub Actions) | To investigate (#93) | M4 |
 | 14 | Icons: a library or our own, and where to use them | To investigate (#96, after the #100 inspection) | M4 |
 | 15 | Animations: Lottie or Skia/Reanimated, and where to use them | To investigate (#99, after the #100 inspection) | M4 |
+| 16 | Assets: original or freely licensed only, listed in `assets.md` | Decided (D-38) | — |
+| 17 | Licence for the game's code | To decide by the user (#102) | M5 |
 
 ## Milestones
 
@@ -162,6 +164,9 @@ again without touching code.
   where they go, then add them on the design tokens (#96).
 * Lottie animations (or Skia/Reanimated) for onboarding hints, animated
   icons and key moments, respecting "reduce motion" (#99).
+* Licensing: every asset original or freely licensed and listed in
+  `assets.md` (D-38). Replace the Expo template icon and splash (#101) and add
+  a Credits screen with asset credits and open-source licences (#103).
 
 **Done when:** no placeholder rectangles remain, every key moment has sound
 and vibration, a new player learns the rules from the quick game, and a
@@ -299,7 +304,9 @@ rotate, both our own and fan-made.
   tool early in M5.
 * **Expo churn** every SDK. Follow `app/AGENTS.md` (versioned docs,
   `expo install`, `expo-doctor` in CI).
-* **IP.** The game is inspired by a Minecraft build. Original art only, and no
+* **IP.** The game is inspired by a Minecraft build. Original or freely
+  licensed assets only, each listed in `assets.md` (D-38); no Minecraft
+  asset, even altered; no third-party images in the public repository; no
   trademarks in the store listing.
 
 ## Next steps

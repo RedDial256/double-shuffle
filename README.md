@@ -178,6 +178,8 @@ out of scope too, but are now in (D-31).
 
 ## Note on the reference images
 
-The images in `docs/reference/` are research references: screenshots of the
-Minecraft build and third-party wiki tables. They are not bundled into the app
-and nothing in the game is traced from them.
+The research references (screenshots of the Minecraft build, rulebook
+captures and third-party wiki tables) are other people's work, so they are
+kept only locally in `docs/reference/`, which `.gitignore` excludes. Nothing in the game is traced from them.
+Every asset in the repository and its licence is listed in
+[`docs/assets.md`](docs/assets.md).
