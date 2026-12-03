@@ -19,8 +19,11 @@ export type PanelStickLayout = {
 
 /** Sizes as shares of the face, at rest and at full power. */
 const REST = {
-  /** A little wider than the cube, so the prongs pass either side of it. */
-  innerWidth: 1.08,
+  /**
+   * Wider than the cube, so the prongs pass either side of it with a clear
+   * gap.
+   */
+  innerWidth: 1.2,
   headHeight: 0.6,
   prong: 0.1,
   shaftWidth: 0.2,
@@ -28,7 +31,7 @@ const REST = {
   tipsAboveFaceBottom: 0.35,
 } as const;
 const FULL_PULL = {
-  innerWidth: 1.4,
+  innerWidth: 1.5,
   headHeight: 0.72,
   prong: 0.13,
   shaftWidth: 0.26,

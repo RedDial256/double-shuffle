@@ -168,6 +168,15 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
 
   // The stick wraps the cube at rest, then comes back and grows with the
   // pull (panelStick.ts).
+  const face = { left: faceLeft, top: faceTop, size: faceSize };
+  const faceCentreX = faceLeft + faceSize / 2;
+  // The power bar clears the stick at its widest, and the hit label clears
+  // it at rest: lower down, where the stick grows wider, the label has
+  // already ended.
+  const powerTrackLeft =
+    faceCentreX + panelStickLayout(1, face).headWidth / 2 + spacing.md;
+  const hitLabelRight =
+    faceCentreX - panelStickLayout(0, face).headWidth / 2 - spacing.md;
   const headStyle = useAnimatedStyle(() => {
     const stick = panelStickLayout(stickPull.value, {
       left: faceLeft,
@@ -258,7 +267,7 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
                 {
                   top: faceTop,
                   height: faceSize,
-                  left: faceLeft + faceSize + spacing.md,
+                  left: powerTrackLeft,
                 },
               ]}>
               <View
@@ -273,8 +282,8 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
                 styles.hitLabel,
                 {
                   top: faceTop + faceSize / 2,
-                  right: faceLeft + faceSize + spacing.md,
-                  maxWidth: faceLeft - spacing.lg,
+                  right: size.width - hitLabelRight,
+                  maxWidth: hitLabelRight - spacing.sm,
                 },
               ]}>
               {describeHit(hitPoint)}

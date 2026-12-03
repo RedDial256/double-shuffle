@@ -15,7 +15,7 @@ describe('panelStickLayout', () => {
   it('wraps the cube at rest: a little wider, prongs beside the face', () => {
     const stick = panelStickLayout(0, face);
     expect(innerWidth(0)).toBeGreaterThan(face.size);
-    expect(innerWidth(0)).toBeLessThan(face.size * 1.2);
+    expect(innerWidth(0)).toBeLessThan(face.size * 1.3);
     expect(stick.centreX).toBe(faceCentreX);
     // The prong tips rise above the face's bottom edge...
     expect(stick.headTop).toBeLessThan(faceBottom);
