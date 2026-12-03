@@ -49,8 +49,8 @@ Open work is tracked as GitHub issues, one milestone per section below.
 **Technical debt seen in the code:**
 
 * The engine runs on the JS thread from `requestAnimationFrame` and copies a
-  new array into a shared value every frame. Fine for now, but it needs
-  measuring on a mid-range Android phone.
+  new array into a shared value every frame. Measured fine on a mid-range
+  Android phone (D-37); rerun `perf/run.sh` when the board gets heavier.
 * The physics numbers have never been playtested.
 
 ## Decisions
@@ -61,7 +61,7 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 2 | Navigation | Decided: Expo Router | — |
 | 3 | Settings | Decided: 2 or 3 presets plus a Custom mode with a few options | — |
 | 4 | Which presets, which Custom options | Decided: Quick, Classic, Chaotic and Custom (D-25) | — |
-| 5 | Game loop on the JS thread or the UI thread | Decided: choose after measuring in M2 | M2 |
+| 5 | Game loop on the JS thread or the UI thread | Decided: stays on the JS thread, measured well above 60 fps (D-37) | — |
 | 6 | Analytics tool | To investigate | M5 |
 | 7 | Bundle ID, store name, icon | To investigate | M5 |
 | 8 | Deploys | Decided: automatic internal EAS builds, with room for manual ones. Play internal testing and TestFlight only from M5 | M2 |
@@ -94,13 +94,13 @@ infrastructure (D-22).
 |---|---|---|
 | 0.1.0 | M0 and most of M1 | Released |
 | 0.2.0 | M3, the point-of-view throw, bumpers and the throw spread | Releasing |
-| 0.2.1 | The rest of M2: debug panel, internal deploys, fps measurement and playtests | Planned |
+| 0.2.1 | The rest of M2: debug panel, internal deploys and playtests | Planned |
 | Later | M4, then M5 as betas | To plan |
 
-**0.2.0 ships without the rest of M2.** The fps measurement and the
-playtests run on the 0.2.0 build, so they measure what players will actually
-use, and the debug panel and automatic deploys follow in 0.2.1 (D-33).
-Performance fixes the measurement calls for go in 0.2.1 or 0.3.0.
+**0.2.0 ships without the rest of M2.** The playtests run on the 0.2.0
+build, so they test what players will actually use, and the debug panel and
+automatic deploys follow in 0.2.1 (D-33). The fps measurement on that build
+called for no performance fixes (D-37).
 
 ### M0 — Foundation
 
@@ -122,9 +122,6 @@ version did, with the rules tested.
 
 Part of 0.2.1, after 0.2.0 ships.
 
-* Measure performance on a mid-range Android phone, on the 0.2.0 build.
-  Below 60 fps, move the loop to Reanimated's `useFrameCallback` or cut
-  per-frame allocations, in 0.2.1 or 0.3.0.
 * At least 5 two-player playtest sessions, with findings logged in
   `decisions.md`.
 
@@ -281,8 +278,9 @@ rotate, both our own and fan-made.
 
 ## Risks
 
-* **Android performance** with physics on the JS thread. Measure early in M2;
-  the fallback is identified.
+* **Android performance** with physics on the JS thread. Measured well above
+  60 fps on 0.2.0 (D-37); the Flashlight flows in `perf/` catch regressions,
+  and the fallback is identified.
 * **Balance.** The numbers are reasoned, not tested, and each preset adds
   tuning work. Use the debug panel, logged playtests, and safe limits on
   Custom options.
@@ -297,6 +295,6 @@ rotate, both our own and fan-made.
 ## Next steps
 
 1. Release 0.2.1, which deploys the internal build to testers (D-35).
-2. On that build: the fps measurement and the playtests on a real device,
-   tuning with the debug panel (D-34).
+2. On that build: the playtests on a real device, tuning with the debug
+   panel (D-34).
 3. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
