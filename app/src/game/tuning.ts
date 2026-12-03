@@ -232,6 +232,14 @@ export function isKnobChanged(engine: GameEngine, knob: TuningKnob) {
   return original !== undefined && original !== knob.read(engine);
 }
 
+/** Puts one knob back where it started. */
+export function resetKnob(engine: GameEngine, knob: TuningKnob) {
+  const original = originals.get(knob.key);
+  if (original === undefined) return;
+  knob.write(engine, original);
+  originals.delete(knob.key);
+}
+
 /** Puts every knob the panel changed back where it started. */
 export function resetKnobs(engine: GameEngine) {
   for (const knob of tuningKnobs) {

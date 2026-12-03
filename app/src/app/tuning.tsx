@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   formatKnobs,
   isKnobChanged,
+  resetKnob,
   resetKnobs,
   stepKnob,
   type TuningKnob,
@@ -57,6 +58,10 @@ export default function TuningScreen() {
             canDecrease={knob.read(engine) > knob.min}
             canIncrease={knob.read(engine) < knob.max}
             onStep={(steps) => step(knob, steps)}
+            onReset={() => {
+              resetKnob(engine, knob);
+              redraw();
+            }}
           />
         ))}
         <View style={styles.actions}>
@@ -87,6 +92,7 @@ function KnobRow({
   canDecrease,
   canIncrease,
   onStep,
+  onReset,
 }: {
   label: string;
   value: string;
@@ -94,6 +100,7 @@ function KnobRow({
   canDecrease: boolean;
   canIncrease: boolean;
   onStep: (steps: number) => void;
+  onReset: () => void;
 }) {
   return (
     <View style={styles.row}>
@@ -115,6 +122,12 @@ function KnobRow({
           enabled={canIncrease}
           accessibilityLabel={`Increase ${label}`}
           onPress={() => onStep(1)}
+        />
+        <StepButton
+          symbol="↺"
+          enabled={changed}
+          accessibilityLabel={`Reset ${label}`}
+          onPress={onReset}
         />
       </View>
     </View>

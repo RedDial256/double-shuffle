@@ -688,8 +688,9 @@ Playtests need to try numbers without a rebuild (#17).
 * **Getting values out.** Changed rows turn the accent colour. **Share
   values** sends every value as `file: key = value` lines, changed ones
   marked with `*`, through the system share sheet, so they can go into an
-  issue and back into `config.ts` or `mode.ts`. **Reset all** puts back what
-  the panel changed.
+  issue and back into `config.ts` or `mode.ts`. Each row's ↺ button puts
+  that knob back, and **Reset all** at the bottom puts back everything the
+  panel changed.
 * The share sheet avoids adding a clipboard dependency for a development
   tool.
 ## D-35 — Automatic internal deploys

@@ -6,6 +6,7 @@ import { classicMode } from '../mode';
 import {
   formatKnobs,
   isKnobChanged,
+  resetKnob,
   resetKnobs,
   setKnob,
   stepKnob,
@@ -87,6 +88,17 @@ describe('tuning knobs', () => {
     setKnob(engine, knob('cubeBounce'), 0.25);
     const fixture = engine.liveCube!.body.getFixtureList()!;
     expect(fixture.getRestitution()).toBeCloseTo(0.25);
+  });
+
+  it('reset one knob and leave the others', () => {
+    const before = config.dampIce;
+    setKnob(engine, knob('dampIce'), 2);
+    setKnob(engine, knob('wallBounce'), 0.9);
+    resetKnob(engine, knob('dampIce'));
+    expect(config.dampIce).toBe(before);
+    expect(isKnobChanged(engine, knob('dampIce'))).toBe(false);
+    expect(config.wallBounce).toBe(0.9);
+    expect(isKnobChanged(engine, knob('wallBounce'))).toBe(true);
   });
 
   it('reset every changed knob', () => {
