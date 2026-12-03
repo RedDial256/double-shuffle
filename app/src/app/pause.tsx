@@ -27,11 +27,13 @@ const PauseScreen = () => {
         </Text>
         <MenuButton
           label="Resume"
+          icon="play"
           variant="primary"
           onPress={() => router.back()}
         />
         <MenuButton
           label="Restart match"
+          icon="reload"
           onPress={() => {
             engine.restart();
             router.back();
@@ -39,12 +41,14 @@ const PauseScreen = () => {
         />
         <MenuButton
           label="Rules"
+          icon="book-open"
           onPress={() =>
             router.push({ pathname: '/rules', params: { from: 'pause' } })
           }
         />
         <MenuButton
           label="Settings"
+          icon="settings-cog"
           accessibilityHint="Turn sound and haptics on or off"
           onPress={() =>
             router.push({ pathname: '/settings', params: { from: 'pause' } })
@@ -61,6 +65,7 @@ const PauseScreen = () => {
         )}
         <MenuButton
           label="Quit to Home"
+          icon="home"
           accessibilityHint="Ends the current match"
           onPress={() => router.dismissTo('/')}
         />

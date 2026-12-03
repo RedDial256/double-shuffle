@@ -1,5 +1,4 @@
 import { BoardToolButton } from './BoardToolButton';
-import { boardToolLabels } from './boardToolLabels';
 import { useThrowStore } from './throwStore';
 
 /**
@@ -13,7 +12,7 @@ export const BoardTouchToggle = () => {
   const moving = boardTouchMode === 'move';
   return (
     <BoardToolButton
-      lines={boardToolLabels.moveCube}
+      tool="moveCube"
       selected={moving}
       onPress={() => setBoardTouchMode(moving ? 'throw' : 'move')}
       accessibilityLabel="Move the cube"

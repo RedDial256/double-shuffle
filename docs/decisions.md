@@ -808,6 +808,11 @@ This builds the Deploys flow in the roadmap (#19).
   Icon-only buttons (Pause, Back) carry an accessibility label. Sizes are
   multiples of the grid so the pixels stay sharp: `iconSize` tokens 24, 36
   and 48.
+* **Building it (#96).** A fourth size, `sm` 12, marks the HUD's score
+  lights and rack: pixelarticons draw in 2 × 2 blocks, so at 12 each block
+  is one point and stays sharp. The web build draws icons as inline SVG,
+  since every Skia canvas there takes one of the browser's few WebGL
+  contexts. The team `cube` icon is our own; the bumper still uses `box`.
 * **Team colours and symbols.** Each team gets a symbol as well as a colour,
   so teams never differ by colour alone. Both can be changed in Settings;
   the defaults are red and blue, each with its own symbol (ties in with #33).

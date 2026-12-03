@@ -2,17 +2,23 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
+import { Icon } from './icons/Icon';
+import type { IconName } from './icons/paths';
+
 /**
  * A full-width menu button. `primary` is the main action on a screen (filled
- * with the accent colour); `secondary` is outlined.
+ * with the accent colour); `secondary` is outlined. An icon, when given, sits
+ * before the label and never replaces it (D-38).
  */
 export const MenuButton = ({
   label,
+  icon,
   onPress,
   variant = 'secondary',
   accessibilityHint,
 }: {
   label: string;
+  icon?: IconName;
   onPress: () => void;
   variant?: 'primary' | 'secondary';
   accessibilityHint?: string;
@@ -28,6 +34,12 @@ export const MenuButton = ({
         isPrimary ? styles.primary : styles.secondary,
         pressed && styles.pressed,
       ]}>
+      {icon && (
+        <Icon
+          name={icon}
+          color={isPrimary ? colors.text.onAccent : colors.text.primary}
+        />
+      )}
       <Text style={[styles.label, isPrimary && styles.primaryLabel]}>
         {label}
       </Text>
@@ -38,7 +50,10 @@ export const MenuButton = ({
 const styles = StyleSheet.create({
   button: {
     alignSelf: 'stretch',
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.xl,
     borderRadius: radii.md,
