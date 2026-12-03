@@ -753,3 +753,22 @@ This builds the Deploys flow in the roadmap (#19).
 * **Two-line labels.** Both floating buttons put their label on two lines
   ("Board / aim", "Stick / view", "Move / cube") so they cover less of the
   board (`BoardToolButton`).
+
+## D-37 — Performance measured with Flashlight
+
+* **The measurement.** End-to-end flows in `perf/` drive the 0.2.0 release
+  build with adb while Flashlight measures frame rate, CPU per thread and
+  RAM: Home, Rules, History, Settings, the Custom options and a Custom match
+  with four throws, five iterations each. Results and findings are in
+  `perf/REPORT.md`.
+* **The result.** On a Redmi Note 14 Pro 5G (120 Hz) no measure fell below
+  60 fps. Menus average 108 to 119 fps; the match averages 110 fps with its
+  worst windows around 100 fps, using 15% of a core on the JS thread. RAM
+  peaks at 311 MB in a match.
+* **The decision.** The physics stays on the JS thread. Moving the loop to
+  `useFrameCallback` or cutting per-frame allocations isn't needed for v1's
+  60 fps target; rerun the flows when the board gets more art or effects.
+* **Why adb rather than Maestro.** The flows need nothing installed beyond
+  Flashlight. They tap by accessibility label with positions cached per
+  screen, so reading the screen never shows in the measurements. If they
+  need waits or assertions, Maestro flows are the next step.
