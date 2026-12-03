@@ -6,14 +6,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   customLimits,
+  type GameMode,
   presetModes,
   type WindStrength,
   windStrengths,
 } from '../game/mode';
 import { colors, radii, spacing, textVariants } from '../theme';
+import { Icon } from '../ui/icons/Icon';
 import { type ModeChoice, useMatchSetup } from '../ui/matchSetup';
 import { MenuButton } from '../ui/MenuButton';
-import { modeSummary, modeTaglines } from '../ui/modeSummary';
+import { modeSummary, modeSummaryItems, modeTaglines } from '../ui/modeSummary';
 import { ScreenHeader } from '../ui/ScreenHeader';
 import { Stepper } from '../ui/Stepper';
 
@@ -36,7 +38,7 @@ const NewMatchScreen = () => {
             key={mode.id}
             choice={mode.id}
             name={mode.name}
-            summary={modeSummary(mode)}
+            mode={mode}
             selected={modeChoice === mode.id}
             onSelect={chooseMode}
           />
@@ -44,11 +46,7 @@ const NewMatchScreen = () => {
         <ModeCard
           choice="custom"
           name="Custom"
-          summary={
-            modeChoice === 'custom'
-              ? modeSummary(selectedMode)
-              : modeTaglines.custom
-          }
+          mode={modeChoice === 'custom' ? selectedMode : undefined}
           selected={modeChoice === 'custom'}
           onSelect={chooseMode}>
           <View style={styles.customOptions}>
@@ -102,18 +100,22 @@ const NewMatchScreen = () => {
 
 export default NewMatchScreen;
 
-/** A selectable mode. The Custom card shows its options when selected. */
+/**
+ * A selectable mode, with its rules as icon and number pairs. The Custom card
+ * shows its tagline until it is selected, then its rules and options.
+ */
 const ModeCard = ({
   choice,
   name,
-  summary,
+  mode,
   selected,
   onSelect,
   children,
 }: {
   choice: ModeChoice;
   name: string;
-  summary: string;
+  /** The rules to summarise; without them the card shows its tagline. */
+  mode?: Readonly<GameMode>;
   selected: boolean;
   onSelect: (choice: ModeChoice) => void;
   children?: ReactNode;
@@ -126,12 +128,29 @@ const ModeCard = ({
         accessibilityState={{ selected }}
         style={styles.cardHeader}>
         <Text style={styles.cardName}>{name}</Text>
-        {modeTaglines[choice] && choice !== 'custom' && (
+        {modeTaglines[choice] && (choice !== 'custom' || !mode) && (
           <Text style={styles.cardTagline}>{modeTaglines[choice]}</Text>
         )}
-        <Text style={styles.cardSummary}>{summary}</Text>
+        {mode && <ModeSummaryRow mode={mode} />}
       </Pressable>
       {selected && children}
+    </View>
+  );
+};
+
+/** Cubes, points to win, wind charges and bumpers, each as icon and number. */
+const ModeSummaryRow = ({ mode }: { mode: Readonly<GameMode> }) => {
+  return (
+    <View
+      style={styles.summaryRow}
+      accessible
+      accessibilityLabel={modeSummary(mode)}>
+      {modeSummaryItems(mode).map((item) => (
+        <View key={item.icon} style={styles.summaryItem}>
+          <Icon name={item.icon} color={colors.text.secondary} />
+          <Text style={styles.summaryValue}>{item.value}</Text>
+        </View>
+      ))}
     </View>
   );
 };
@@ -191,7 +210,19 @@ const styles = StyleSheet.create({
   cardHeader: { gap: spacing['3xs'] },
   cardName: { ...textVariants.heading, color: colors.text.primary },
   cardTagline: { ...textVariants.body, color: colors.text.primary },
-  cardSummary: { ...textVariants.caption, color: colors.text.secondary },
+  summaryRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.lg,
+    rowGap: spacing['2xs'],
+    marginTop: spacing['2xs'],
+  },
+  summaryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing['2xs'],
+  },
+  summaryValue: { ...textVariants.score, color: colors.text.primary },
   customOptions: { gap: spacing.sm },
   windRow: { gap: spacing.xs },
   windLabel: { ...textVariants.body, color: colors.text.primary },

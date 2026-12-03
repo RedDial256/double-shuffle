@@ -7,8 +7,10 @@ import { summariseRound } from '../game/roundSummary';
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
 import { boardResetSteps } from './boardReset';
+import { Icon } from './icons/Icon';
 import { PauseButton } from './PauseButton';
 import { RoundSummary } from './RoundSummary';
+import { WindChargeBanner } from './WindChargeBanner';
 
 const Lights = ({
   team,
@@ -132,9 +134,7 @@ export const Hud = ({
   const defender = engine.defendingTeam;
   let banner = '';
   if (engine.phase === 'aiming') banner = `${config.teamNames[team]} to throw`;
-  else if (engine.phase === 'sliding') {
-    banner = `${config.teamNames[defender]}: tap to fire (${engine.windChargesLeft} left)`;
-  } else if (engine.phase === 'round_break') {
+  else if (engine.phase === 'round_break') {
     banner = 'Round over';
   }
 
@@ -158,6 +158,10 @@ export const Hud = ({
               score={resetScores?.[teamIndex] ?? engine.scores[teamIndex]}
               target={engine.mode.targetScore}
             />
+            <Icon name="trophy" size="sm" color={colors.text.secondary} />
+            <View style={styles.rackSlot}>
+              <Icon name="cube" size="sm" color={colors.text.secondary} />
+            </View>
             <Rack
               team={teamIndex}
               left={engine.shotsLeft[teamIndex]}
@@ -167,9 +171,19 @@ export const Hud = ({
           </View>
         ))}
         <View style={styles.bannerRow}>
-          <Text style={styles.banner} accessibilityLiveRegion="polite">
-            {banner}
-          </Text>
+          {engine.phase === 'sliding' ? (
+            <View style={styles.bannerSlot}>
+              <WindChargeBanner
+                team={defender}
+                prompt={`${config.teamNames[defender]}: tap to fire`}
+                chargesLeft={engine.windChargesLeft}
+              />
+            </View>
+          ) : (
+            <Text style={styles.banner} accessibilityLiveRegion="polite">
+              {banner}
+            </Text>
+          )}
           <PauseButton onPress={onPause} />
         </View>
       </View>
@@ -256,7 +270,8 @@ const styles = StyleSheet.create({
   lights: { flexDirection: 'row', gap: spacing['2xs'] },
   light: { width: LIGHT_SIZE, height: LIGHT_SIZE, borderRadius: radii.sm },
   lightOff: { backgroundColor: colors.indicatorOff },
-  rack: { flexDirection: 'row', gap: spacing['3xs'], marginLeft: 'auto' },
+  rackSlot: { marginLeft: 'auto' },
+  rack: { flexDirection: 'row', gap: spacing['3xs'] },
   rackKilled: { opacity: opacity.disabled },
   rackCube: {
     width: RACK_CUBE_SIZE,
@@ -264,6 +279,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border.subtle,
   },
+  bannerSlot: { flexShrink: 1 },
   banner: {
     color: colors.text.primary,
     ...textVariants.label,

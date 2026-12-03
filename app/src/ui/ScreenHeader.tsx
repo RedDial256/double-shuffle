@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radii, spacing, textVariants } from '../theme';
 
+import { Icon } from './icons/Icon';
+
 /** Title bar of a menu screen, with a button that goes back. */
 export const ScreenHeader = ({
   title,
@@ -22,6 +24,7 @@ export const ScreenHeader = ({
         style={styles.back}
         hitSlop={8}
         accessibilityRole="button">
+        <Icon name="arrow-left" color={colors.text.onAccent} />
         <Text style={styles.backText}>{backLabel}</Text>
       </Pressable>
     </View>
@@ -40,9 +43,13 @@ const styles = StyleSheet.create({
   },
   title: { ...textVariants.title, color: colors.text.primary },
   back: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing['2xs'],
     backgroundColor: colors.accent,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingLeft: spacing.xs,
+    paddingRight: spacing.md,
+    paddingVertical: spacing['2xs'],
     borderRadius: radii.md,
   },
   backText: { ...textVariants.label, color: colors.text.onAccent },

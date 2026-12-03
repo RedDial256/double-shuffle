@@ -16,6 +16,7 @@ is deliberately small: add a token when a screen needs one, not ahead of time.
 | Font size | `typography.ts` | `xs` 12, `sm` 14, `md` 16, `lg` 18, `xl` 20, `2xl` 24, `display` 36 |
 | Font weight | `typography.ts` | `regular` 400, `bold` 700, `extraBold` 800, `black` 900 |
 | Radii | `radii.ts` | `none` 0, `sm` 2, `md` 8, `full` 9999 |
+| Icon size | `iconSize.ts` | `sm` 12, `md` 24, `lg` 36, `xl` 48 |
 | Opacity | `opacity.ts` | `faint` 0.15, `disabled` 0.3, `dimmed` 0.4, `pressed` 0.8, `full` 1 |
 
 Tokens are named by their step on a scale (`spacing.md`, `spacing['2xl']`),
@@ -44,6 +45,25 @@ weight. Each sets size, weight and line height; colour is set per use.
 `fontSize` and `fontWeight` are the primitives the variants are built from.
 Reach for them only to add a variant, and add one only when none of the eight
 fits.
+
+## Icons
+
+Icons are pixel art on a 24 × 24 grid (D-38): pixelarticons (MIT, notice in
+`app/src/ui/icons/LICENSE.pixelarticons`) plus our own, such as the team
+`cube`. Their path data lives in `app/src/ui/icons/paths.ts`, keyed by
+`IconName`; copy in only the icons the app uses.
+
+* `Icon` draws one beside text, in a small Skia canvas (inline SVG on the
+  web, where Skia canvases are scarce WebGL contexts). `CanvasIcon` draws one
+  inside a Skia canvas that is already drawing, such as the board.
+* Sizes come from `iconSize`, each a multiple of half the grid so every
+  pixel of the art covers whole points and stays sharp. `md` (24) is the
+  default; `sm` (12) is for the HUD, beside score lights and rack cubes.
+* Colour comes from a `colors` token, `text.primary` by default and
+  `text.onAccent` on an accent fill.
+* An icon is decorative and hidden from screen readers. It sits beside a
+  control's label and never replaces it (D-36); the few icon-only buttons
+  (Pause) carry an `accessibilityLabel`.
 
 ## Rules
 

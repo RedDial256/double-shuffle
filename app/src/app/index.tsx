@@ -19,12 +19,25 @@ const HomeScreen = () => {
       <View style={styles.menu}>
         <MenuButton
           label="Play"
+          icon="play"
           variant="primary"
           onPress={() => router.push('/new-match')}
         />
-        <MenuButton label="Rules" onPress={() => router.push('/rules')} />
-        <MenuButton label="History" onPress={() => router.push('/history')} />
-        <MenuButton label="Settings" onPress={() => router.push('/settings')} />
+        <MenuButton
+          label="Rules"
+          icon="book-open"
+          onPress={() => router.push('/rules')}
+        />
+        <MenuButton
+          label="History"
+          icon="clock"
+          onPress={() => router.push('/history')}
+        />
+        <MenuButton
+          label="Settings"
+          icon="settings-cog"
+          onPress={() => router.push('/settings')}
+        />
       </View>
     </SafeAreaView>
   );

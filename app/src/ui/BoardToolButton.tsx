@@ -2,11 +2,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
-import { type BoardToolLabel, boardToolLabels } from './boardToolLabels';
+import {
+  type BoardTool,
+  boardToolIcons,
+  boardToolLabels,
+} from './boardToolLabels';
+import { Icon } from './icons/Icon';
 
 type Props = {
-  /** Two short lines, so the button covers little of the board. */
-  lines: BoardToolLabel;
+  /**
+   * Which button: picks its icon and its label, two short lines so the
+   * button covers little of the board.
+   */
+  tool: BoardTool;
   onPress: () => void;
   accessibilityLabel: string;
   accessibilityHint: string;
@@ -16,11 +24,12 @@ type Props = {
 
 /**
  * A small button that floats over the game screen, such as the throw view
- * toggle. Its label sits on two lines to keep it narrow, and every such
- * button is as wide as the widest label in `boardToolLabels`.
+ * toggle. A small icon sits above its label, which takes two lines to keep
+ * it narrow, and every such button is as wide as the widest label in
+ * `boardToolLabels`.
  */
 export const BoardToolButton = ({
-  lines,
+  tool,
   onPress,
   accessibilityLabel,
   accessibilityHint,
@@ -39,7 +48,11 @@ export const BoardToolButton = ({
         selected && styles.selected,
         pressed && styles.pressed,
       ]}>
-      <View>
+      <View style={styles.content}>
+        <Icon
+          name={boardToolIcons[tool]}
+          color={selected ? colors.text.onAccent : colors.text.primary}
+        />
         {/* Invisible copies of every label widen the button to fit the widest
             of them without making it taller. */}
         {Object.values(boardToolLabels).map((labelLines) => (
@@ -53,7 +66,7 @@ export const BoardToolButton = ({
           </Text>
         ))}
         <Text style={[styles.label, selected && styles.selectedLabel]}>
-          {lines.join('\n')}
+          {boardToolLabels[tool].join('\n')}
         </Text>
       </View>
     </Pressable>
@@ -74,6 +87,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   pressed: { opacity: opacity.pressed },
+  content: { alignItems: 'center', gap: spacing['3xs'] },
   label: {
     ...textVariants.label,
     color: colors.text.primary,

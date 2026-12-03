@@ -12,6 +12,7 @@ import { colors, opacity, radii, spacing, textVariants } from '../theme';
 import { hitPointAt, isOnFace, pullPower } from './throwInput';
 import { useThrowStore } from './throwStore';
 import { useEngineState } from './useEngineState';
+import { WindChargeBanner } from './WindChargeBanner';
 
 /** Share of the panel's height the cube's face takes. */
 const FACE_HEIGHT_SHARE = 0.55;
@@ -167,115 +168,133 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
     size.height - restTop - headHeight - PROMPT_ROOM
   );
   const headTop = restTop + power * pullRoom;
+  // The hit label sits right of the power meter, clear of the view toggles
+  // that float at the top left of the panel.
+  const hitLabelLeft =
+    faceLeft + faceSize + spacing.md + POWER_METER_WIDTH + spacing.sm;
 
   let prompt = '';
   if (ready) {
     prompt = `${config.teamNames[team]}: touch the cube to aim your hit, then pull the stick back and let go`;
-  } else if (engine.phase === 'sliding') {
-    prompt = `${config.teamNames[engine.defendingTeam]}: tap the ice to fire (${engine.windChargesLeft} left)`;
   }
 
   return (
     <GestureDetector gesture={gesture}>
       <View
-        style={[styles.panel, !ready && styles.waiting]}
+        style={styles.panel}
         onLayout={onLayout}
         accessibilityLabel="Throw panel"
         accessibilityHint="Touch the cube to choose where to hit it, then pull the stick back and let go to throw">
-        {faceSize > 0 && (
-          <>
-            <View
-              style={[
-                styles.face,
-                teamFaceStyles[team],
-                {
-                  left: faceLeft,
-                  top: faceTop,
-                  width: faceSize,
-                  height: faceSize,
-                },
-              ]}>
-              {GRID_LINES.map((share) => (
-                <View
-                  key={`column-${share}`}
-                  style={[styles.gridColumn, { left: share * faceSize }]}
-                />
-              ))}
-              {GRID_LINES.map((share) => (
-                <View
-                  key={`row-${share}`}
-                  style={[styles.gridRow, { top: share * faceSize }]}
-                />
-              ))}
+        {/* Dimmed while it isn't this team's throw; the prompt below isn't,
+            so the wind charge banner stays readable. */}
+        <View
+          style={[StyleSheet.absoluteFill, !ready && styles.waiting]}
+          pointerEvents="none">
+          {faceSize > 0 && (
+            <>
               <View
                 style={[
-                  styles.target,
+                  styles.face,
+                  teamFaceStyles[team],
                   {
-                    left: markerLeft - markerSize / 2,
-                    top: markerTop - markerSize / 2,
-                    width: markerSize,
-                    height: markerSize,
-                    borderRadius: markerSize / 2,
+                    left: faceLeft,
+                    top: faceTop,
+                    width: faceSize,
+                    height: faceSize,
+                  },
+                ]}>
+                {GRID_LINES.map((share) => (
+                  <View
+                    key={`column-${share}`}
+                    style={[styles.gridColumn, { left: share * faceSize }]}
+                  />
+                ))}
+                {GRID_LINES.map((share) => (
+                  <View
+                    key={`row-${share}`}
+                    style={[styles.gridRow, { top: share * faceSize }]}
+                  />
+                ))}
+                <View
+                  style={[
+                    styles.target,
+                    {
+                      left: markerLeft - markerSize / 2,
+                      top: markerTop - markerSize / 2,
+                      width: markerSize,
+                      height: markerSize,
+                      borderRadius: markerSize / 2,
+                    },
+                  ]}
+                />
+              </View>
+              <View
+                style={[
+                  styles.stickShaft,
+                  {
+                    left: stickCentreX - shaftWidth / 2,
+                    top: headTop + headHeight,
+                    width: shaftWidth,
                   },
                 ]}
               />
-            </View>
-            <View
-              style={[
-                styles.stickShaft,
-                {
-                  left: stickCentreX - shaftWidth / 2,
-                  top: headTop + headHeight,
-                  width: shaftWidth,
-                },
-              ]}
-            />
-            <View
-              style={[
-                styles.stickHead,
-                {
-                  left: stickCentreX - headWidth / 2,
-                  top: headTop,
-                  width: headWidth,
-                  height: headHeight,
-                  borderLeftWidth: prong,
-                  borderRightWidth: prong,
-                  borderBottomWidth: prong,
-                },
-              ]}
-            />
-            <View
-              style={[
-                styles.powerTrack,
-                {
-                  top: faceTop,
-                  height: faceSize,
-                  left: faceLeft + faceSize + spacing.md,
-                },
-              ]}>
               <View
                 style={[
-                  styles.powerFill,
-                  { height: `${Math.round(power * 100)}%` },
+                  styles.stickHead,
+                  {
+                    left: stickCentreX - headWidth / 2,
+                    top: headTop,
+                    width: headWidth,
+                    height: headHeight,
+                    borderLeftWidth: prong,
+                    borderRightWidth: prong,
+                    borderBottomWidth: prong,
+                  },
                 ]}
               />
-            </View>
-            <Text
-              style={[
-                styles.hitLabel,
-                {
-                  top: faceTop + faceSize / 2,
-                  right: faceLeft + faceSize + spacing.md,
-                  maxWidth: faceLeft - spacing.lg,
-                },
-              ]}>
-              {describeHit(hitPoint)}
-            </Text>
-          </>
+              <View
+                style={[
+                  styles.powerTrack,
+                  {
+                    top: faceTop,
+                    height: faceSize,
+                    left: faceLeft + faceSize + spacing.md,
+                  },
+                ]}>
+                <View
+                  style={[
+                    styles.powerFill,
+                    { height: `${Math.round(power * 100)}%` },
+                  ]}
+                />
+              </View>
+              <Text
+                style={[
+                  styles.hitLabel,
+                  {
+                    top: faceTop + faceSize / 2,
+                    left: hitLabelLeft,
+                    maxWidth: size.width - hitLabelLeft - spacing.xs,
+                  },
+                ]}>
+                {describeHit(hitPoint)}
+              </Text>
+            </>
+          )}
+        </View>
+        {engine.phase === 'sliding' ? (
+          <View style={styles.promptSlot}>
+            <WindChargeBanner
+              team={engine.defendingTeam}
+              prompt={`${config.teamNames[engine.defendingTeam]}: tap the ice to fire`}
+              chargesLeft={engine.windChargesLeft}
+            />
+          </View>
+        ) : (
+          <Text style={styles.prompt} accessibilityLiveRegion="polite">
+            {prompt}
+          </Text>
         )}
-        <Text style={styles.prompt} accessibilityLiveRegion="polite">
-          {prompt}
-        </Text>
       </View>
     </GestureDetector>
   );
@@ -341,7 +360,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     ...textVariants.label,
     color: colors.text.secondary,
-    textAlign: 'right',
+  },
+  promptSlot: {
+    position: 'absolute',
+    left: spacing.sm,
+    right: spacing.sm,
+    bottom: spacing.xs,
+    alignItems: 'center',
   },
   prompt: {
     position: 'absolute',
