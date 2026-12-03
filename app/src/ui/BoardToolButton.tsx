@@ -2,24 +2,22 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
+import { type BoardToolLabel, boardToolLabels } from './boardToolLabels';
+
 type Props = {
   /** Two short lines, so the button covers little of the board. */
-  lines: readonly [string, string];
+  lines: BoardToolLabel;
   onPress: () => void;
   accessibilityLabel: string;
   accessibilityHint: string;
   /** Lit up while its mode is on, for a button that toggles one. */
   selected?: boolean;
-  /**
-   * Every label the button can show, for one whose label changes. The button
-   * is sized to fit the widest, so it keeps its size when the label changes.
-   */
-  allLabels?: readonly (readonly [string, string])[];
 };
 
 /**
  * A small button that floats over the game screen, such as the throw view
- * toggle. Its label sits on two lines to keep it narrow.
+ * toggle. Its label sits on two lines to keep it narrow, and every such
+ * button is as wide as the widest label in `boardToolLabels`.
  */
 export const BoardToolButton = ({
   lines,
@@ -27,7 +25,6 @@ export const BoardToolButton = ({
   accessibilityLabel,
   accessibilityHint,
   selected,
-  allLabels = [],
 }: Props) => {
   return (
     <Pressable
@@ -43,9 +40,9 @@ export const BoardToolButton = ({
         pressed && styles.pressed,
       ]}>
       <View>
-        {/* Invisible copies of the other labels widen the button to fit the
-            widest of them without making it taller. */}
-        {allLabels.map((labelLines) => (
+        {/* Invisible copies of every label widen the button to fit the widest
+            of them without making it taller. */}
+        {Object.values(boardToolLabels).map((labelLines) => (
           <Text
             key={labelLines.join(' ')}
             style={[styles.label, styles.sizer]}

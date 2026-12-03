@@ -755,9 +755,10 @@ This builds the Deploys flow in the roadmap (#19).
   less of the board (`BoardToolButton`). Move cube sits above the view
   toggle rather than beside it, so the pair is one narrow column, and the
   view toggle stays where it is in both views.
-* **The view toggle keeps its size.** It is sized for the wider of its two
-  labels, so it doesn't shrink or grow when it switches between "Board aim"
-  and "Stick view".
+* **One fixed width.** Every floating button is as wide as the widest of
+  their labels (`boardToolLabels`), so Move cube and the view toggle line
+  up, and the view toggle doesn't shrink or grow when it switches between
+  "Board aim" and "Stick view".
 
 ## D-37 — Performance measured with Flashlight
 
