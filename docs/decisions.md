@@ -799,8 +799,8 @@ therefore has to be original or carry a licence that allows it.
   dependencies and checked in CI (#103).
 * **No third-party images in the repository.** The repository is public, so
   the research references (Minecraft screenshots of the Hermitcraft build,
-  rulebook captures, wiki tables) left `docs/reference/` and are kept in the
-  project's shared files instead. They stay in the git history.
+  rulebook captures, wiki tables) are no longer committed. They stay locally
+  in `docs/reference/`, which `.gitignore` excludes. They stay in the git history.
 * **Leftovers from the Expo template.** The icon and splash are Expo's
   placeholders (#101), and `app/LICENSE` is Expo's MIT licence naming Expo as
   the copyright holder. The game's own licence is the user's choice (#102).

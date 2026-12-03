@@ -179,7 +179,7 @@ out of scope too, but are now in (D-31).
 ## Note on the reference images
 
 The research references (screenshots of the Minecraft build, rulebook
-captures and third-party wiki tables) are kept outside this public repository,
-since they are other people's work. Nothing in the game is traced from them.
+captures and third-party wiki tables) are other people's work, so they are
+kept only locally in `docs/reference/`, which `.gitignore` excludes. Nothing in the game is traced from them.
 Every asset in the repository and its licence is listed in
 [`docs/assets.md`](docs/assets.md).

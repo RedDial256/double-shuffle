@@ -35,7 +35,8 @@ rather than striking it out, and put the reasoning for decisions in
   filtered: an altered asset is still a derivative work. The user raised this
   and wants it treated as a hard rule.
 * The repository is public: don't commit screenshots, wiki captures or other
-  people's images, not even as research references.
+  people's images. Research references live in `docs/reference/`, which git
+  ignores.
 
 ## Workflow
 

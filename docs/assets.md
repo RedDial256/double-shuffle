@@ -35,7 +35,7 @@ replaces or removes an asset.
   use" assets, and anything whose licence we can't find.
 * Images found on the web, in wikis or in screenshots of other people's work,
   including as reference material in the repository: the repository is
-  public. Keep research references outside it.
+  public. Keep research references in the ignored `docs/reference/`.
 
 An asset generated with an AI tool counts as original only if the tool's terms
 give us the rights and the prompt doesn't ask for Minecraft's look by name.
@@ -55,6 +55,6 @@ bundled font or texture ships yet.
 ## Research references
 
 The rink screenshots, rulebook captures and wiki tables that `game-design.md`
-describes were removed from the repository on 2026-12-03 because they are
-other people's work in a public repository. They are kept outside it, in the
-project's shared files.
+describes are other people's work, so they left the public repository on
+2026-12-03. Keep them locally in `docs/reference/`, which `.gitignore`
+excludes, so they never get committed again. A fresh clone doesn't have them.
