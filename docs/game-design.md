@@ -111,7 +111,7 @@ Resolved so far: win condition (Section 7), cubes per team (Section 2), camera f
 
 ## 13. Reference Assets
 
-Stored in `docs/reference/`:
+Kept outside the repository, since they are other people's work (see `assets.md`):
 - `top-view.png` — overhead view of the ice rink, showing zone markings (labelled "1", "2", …) near each end and the lever position.
 - `front-view.png` — eye-level view from a player's starting platform, showing the cube rack (red/blue) and the fenced rink boundary.
 - `page-3-winning.jpg` — rulebook **page 2** ("Winning" rule — filename is off by one, content is page 2).

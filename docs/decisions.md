@@ -19,7 +19,7 @@ long ice rink" and Section 4 says "the zones a player is aiming for are the
 ones nearest their opponent".
 
 That cannot be squared with the scoring rule. Rulebook page 6 (the
-`docs/reference/regras-6-pontos.webp` capture) is a worked example, and it draws **red and
+`regras-6-pontos.webp` capture) is a worked example, and it draws **red and
 blue cubes interleaved inside the same bands**:
 
 ```
@@ -181,7 +181,7 @@ images is a contained change inside `Board.tsx`.
 ## D-13 — Placeholder art only
 
 Per the brief's IP note, nothing is traced or extracted from the reference
-screenshots. Everything on screen is flat coloured rectangles drawn in code.
+screenshots. D-38 extends this to every asset. Everything on screen is flat coloured rectangles drawn in code.
 
 ## D-14 — Switched the stack from Godot to React Native
 
@@ -778,3 +778,32 @@ This builds the Deploys flow in the roadmap (#19).
   Flashlight. They tap by accessibility label with positions cached per
   screen, so reading the screen never shows in the measurements. If they
   need waits or assertions, Maestro flows are the next step.
+
+## D-38 — Only original or freely licensed assets
+
+The user asked whether a Minecraft texture with its pixels shuffled becomes
+legal to use. It doesn't: rearranging, recolouring or tracing a work still
+makes a derivative of it, and Mojang's Usage Guidelines and EULA don't let
+its textures, sounds or other assets go into a separate game. Every asset
+therefore has to be original or carry a licence that allows it.
+
+* **What's allowed.** Original work first; then CC0 or public domain (Kenney,
+  OpenGameArt CC0 packs); CC BY with a visible credit; OFL fonts; permissive
+  code licences. No NC, ND, "personal use only" or unknown licences. The full
+  list is in `assets.md`.
+* **One register.** `docs/assets.md` lists every asset with its source,
+  author and licence, and changes in the same PR as the asset. #84's
+  photo credits go there too, so there is one list to check before a release.
+* **Credits in the app.** CC BY credits and the open-source licences of the
+  bundled libraries appear on a Credits screen, generated from the
+  dependencies and checked in CI (#103).
+* **No third-party images in the repository.** The repository is public, so
+  the research references (Minecraft screenshots of the Hermitcraft build,
+  rulebook captures, wiki tables) left `docs/reference/` and are kept in the
+  project's shared files instead. They stay in the git history.
+* **Leftovers from the Expo template.** The icon and splash are Expo's
+  placeholders (#101), and `app/LICENSE` is Expo's MIT licence naming Expo as
+  the copyright holder. The game's own licence is the user's choice (#102).
+* **What the audit found.** No Minecraft texture, sound or font is in the
+  repository or the app: the board is drawn in code and text uses the system
+  font. `assets/audio`, `assets/fonts` and `assets/sprites` are empty.
