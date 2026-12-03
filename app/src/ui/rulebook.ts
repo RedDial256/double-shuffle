@@ -14,9 +14,10 @@ export type RulebookSection = {
 };
 
 export const rulebook = (
-  mode: Readonly<GameMode> = defaultMode
+  mode: Readonly<GameMode> = defaultMode,
+  teamNames: readonly [string, string] = config.teamNames
 ): RulebookSection[] => {
-  const [red, blue] = config.teamNames;
+  const [red, blue] = teamNames;
   const target = mode.targetScore;
   const cubes = mode.cubesPerRound;
   const charges = mode.windChargesPerThrow;

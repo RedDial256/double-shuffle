@@ -1,4 +1,4 @@
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 
@@ -9,10 +9,12 @@ import { Icon } from '../ui/icons/Icon';
 import type { IconName } from '../ui/icons/paths';
 import { ScreenHeader } from '../ui/ScreenHeader';
 import { useSettingsStore } from '../ui/settingsStore';
+import { TeamPicker } from '../ui/TeamPicker';
+import { useTeams } from '../ui/useTeams';
 
 /**
- * Settings: the sound and haptics toggles, saved on the device, and the app
- * version. Opened from Home, or from Pause to change them mid-match. Sound
+ * Settings: the sound and haptics toggles, each team's colour and symbol,
+ * all saved on the device, and the app version. Opened from Home, or from Pause to change them mid-match. Sound
  * and haptics themselves arrive with M4; the toggles are saved now so the
  * player's choice is already there when they do.
  */
@@ -25,10 +27,11 @@ const SettingsScreen = () => {
   const setHapticsEnabled = useSettingsStore(
     (state) => state.setHapticsEnabled
   );
+  const teams = useTeams();
   return (
     <SafeAreaView style={styles.root}>
       <ScreenHeader title="Settings" onBack={() => router.back()} />
-      <View style={styles.body}>
+      <ScrollView contentContainerStyle={styles.body}>
         <ToggleRow
           label="Sound"
           icon={soundEnabled ? 'volume-2' : 'volume-x'}
@@ -41,11 +44,16 @@ const SettingsScreen = () => {
           value={hapticsEnabled}
           onValueChange={setHapticsEnabled}
         />
+        <Text style={styles.label} accessibilityRole="header">
+          Teams
+        </Text>
+        <TeamPicker team={0} teams={teams} />
+        <TeamPicker team={1} teams={teams} />
         <View style={styles.version}>
           <Text style={styles.label}>Version</Text>
           <Text style={styles.value}>{version}</Text>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };

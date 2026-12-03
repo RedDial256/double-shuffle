@@ -4,6 +4,9 @@ import type { RoundSummary as Summary } from '../game/roundSummary';
 import { describeCubes, formatSigned } from '../game/roundSummary';
 import { colors, radii, spacing, textVariants } from '../theme';
 
+import { teamTextStyles } from './teamStyles';
+import { useTeams } from './useTeams';
+
 type Props = {
   summary: Summary;
   /** Shown as a button when the next round can be started early. */
@@ -12,20 +15,26 @@ type Props = {
 
 /** End-of-round card: who holds the front, points per team, penalties. */
 export const RoundSummary = ({ summary, onNext }: Props) => {
+  const teams = useTeams();
   return (
     <View style={styles.card}>
       <Text style={styles.round}>Round {summary.round}</Text>
       <Text
         style={[
           styles.headline,
-          summary.leader !== -1 && teamTextStyles[summary.leader],
+          summary.leader !== -1 &&
+            teamTextStyles[teams[summary.leader].colorId],
         ]}>
         {summary.headline}
       </Text>
 
       {summary.teams.map((teamSummary) => (
         <View key={teamSummary.team} style={styles.row}>
-          <Text style={[styles.team, teamTextStyles[teamSummary.team]]}>
+          <Text
+            style={[
+              styles.team,
+              teamTextStyles[teams[teamSummary.team].colorId],
+            ]}>
             {teamSummary.name}
           </Text>
           <View style={styles.detail}>
@@ -94,6 +103,3 @@ const styles = StyleSheet.create({
   },
   buttonText: { ...textVariants.button, color: colors.text.onAccent },
 });
-
-/** Text in each team's colour, indexed by team. */
-const teamTextStyles = colors.team.map((teamColor) => ({ color: teamColor }));

@@ -10,7 +10,7 @@ is deliberately small: add a token when a screen needs one, not ahead of time.
 | Category | File | Tokens |
 | --- | --- | --- |
 | Spacing | `spacing.ts` | `3xs` 2, `2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 20, `xl` 24, `2xl` 28, `3xl` 32, `4xl` 40, `5xl` 48, `6xl` 56, `7xl` 64 |
-| Colours | `colors.ts` | semantic names: `background`, `accent`, `surface`, `text.primary`, `text.secondary`, `text.penalty`, `text.onAccent`, `border.subtle`, `border.highlight`, `indicatorOff`, `scrim`, `scrimStrong`, `team[0..1]`, `board.*`, `transparent` |
+| Colours | `colors.ts` | semantic names: `background`, `accent`, `surface`, `text.primary`, `text.secondary`, `text.penalty`, `text.onAccent`, `border.subtle`, `border.highlight`, `indicatorOff`, `scrim`, `scrimStrong`, `team.*` (the colours a team can pick: `red`, `blue`, `green`, `orange`, `purple`), `board.*`, `transparent` |
 | Raw colours | `palette.ts` | hue names (`teal400`, `slate950` …), only for building semantic tokens |
 | Text styles | `typography.ts` | `textVariants`: `display`, `title`, `heading`, `score`, `body`, `button`, `label`, `caption` (see below) |
 | Font size | `typography.ts` | `xs` 12, `sm` 14, `md` 16, `lg` 18, `xl` 20, `2xl` 24, `display` 36 |
@@ -74,7 +74,11 @@ Icons are pixel art on a 24 × 24 grid (D-38): pixelarticons (MIT, notice in
   `react-native/no-color-literals` warns about a literal in a style.
 * A colour that depends on state (a team's colour, a lit or unlit light)
   picks between styles defined from tokens, not an inline style object.
-* Skia drawing on the board uses `colors.board.*` and `colors.team`.
+* Skia drawing on the board uses `colors.board.*` and the team's colour.
+* Team colours are the player's choice: read them with `useTeams()`, which
+  gives each team's name, colour and symbol, never `colors.team` by index.
+  Text and fills in a team colour use `teamTextStyles` and `teamFillStyles`
+  (`app/src/ui/teamStyles.ts`), keyed by colour.
 * Game rules and physics stay in `app/src/game/config.ts`. Colours moved out
   of it into the theme.
 

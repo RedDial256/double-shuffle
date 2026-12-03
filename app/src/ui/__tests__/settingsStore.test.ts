@@ -34,6 +34,10 @@ describe('sanitizeSavedSettings', () => {
       soundEnabled: false,
       hapticsEnabled: false,
       throwView: 'board',
+      teamLooks: [
+        { color: 'green', symbol: 'heart' },
+        { color: 'purple', symbol: 'triangle' },
+      ],
     };
     expect(sanitizeSavedSettings(saved)).toEqual(saved);
   });
@@ -84,6 +88,15 @@ describe('useSettingsStore', () => {
     expect(modeForChoice(state.modeChoice, state.customSettings)).toBe(
       quickMode
     );
+  });
+
+  it('changes a team colour, swapping when the other team has it', () => {
+    const store = useSettingsStore.getState();
+    store.setTeamLook(0, { color: 'blue' });
+    expect(useSettingsStore.getState().teamLooks).toEqual([
+      { color: 'blue', symbol: 'circle' },
+      { color: 'red', symbol: 'cross' },
+    ]);
   });
 
   it('ignores an unknown mode choice', () => {

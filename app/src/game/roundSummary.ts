@@ -31,7 +31,8 @@ export type RoundSummary = {
 export const summariseRound = (
   result: RoundResult,
   round: number,
-  totals: [number, number]
+  totals: [number, number],
+  teamNames: readonly [string, string] = config.teamNames
 ): RoundSummary => {
   const teams = [0, 1].map((team): TeamSummary => {
     const cubeValues =
@@ -40,7 +41,7 @@ export const summariseRound = (
         : [];
     return {
       team,
-      name: config.teamNames[team],
+      name: teamNames[team],
       scored: cubeValues.reduce((sum, value) => sum + value, 0),
       cubeValues,
       penalties: result.penalties[team],
@@ -52,7 +53,7 @@ export const summariseRound = (
   const headline =
     result.leader === -1
       ? 'Blank end: nobody holds the front'
-      : `${config.teamNames[result.leader]} holds the front`;
+      : `${teamNames[result.leader]} holds the front`;
 
   return { round, headline, leader: result.leader, teams };
 };

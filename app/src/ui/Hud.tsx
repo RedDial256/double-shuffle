@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useReducer, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { config } from '../game/config';
 import type { GameEngine } from '../game/engine';
 import { summariseRound } from '../game/roundSummary';
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
@@ -10,6 +9,10 @@ import { boardResetSteps } from './boardReset';
 import { Icon } from './icons/Icon';
 import { PauseButton } from './PauseButton';
 import { RoundSummary } from './RoundSummary';
+import type { Team } from './teams';
+import { teamNamesOf } from './teams';
+import { teamFillStyles, teamTextStyles } from './teamStyles';
+import { useTeams } from './useTeams';
 import { WindChargeBanner } from './WindChargeBanner';
 
 const Lights = ({
@@ -17,7 +20,7 @@ const Lights = ({
   score,
   target,
 }: {
-  team: number;
+  team: Team;
   score: number;
   target: number;
 }) => {
@@ -28,7 +31,7 @@ const Lights = ({
           key={pointIndex}
           style={[
             styles.light,
-            pointIndex < score ? teamFillStyles[team] : styles.lightOff,
+            pointIndex < score ? teamFillStyles[team.colorId] : styles.lightOff,
           ]}
         />
       ))}
@@ -43,7 +46,7 @@ const Rack = ({
   total,
   killed,
 }: {
-  team: number;
+  team: Team;
   left: number;
   total: number;
   killed: boolean;
@@ -53,7 +56,10 @@ const Rack = ({
       {Array.from({ length: total }, (_, cubeIndex) => (
         <View
           key={cubeIndex}
-          style={[styles.rackCube, cubeIndex < left && teamFillStyles[team]]}
+          style={[
+            styles.rackCube,
+            cubeIndex < left && teamFillStyles[team.colorId],
+          ]}
         />
       ))}
     </View>
@@ -81,6 +87,7 @@ export const Hud = ({
   /** Leaves the match from the game-over screen. */
   onQuitToHome: () => void;
 }) => {
+  const teams = useTeams();
   const [, bump] = useReducer((count: number) => count + 1, 0);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -133,7 +140,7 @@ export const Hud = ({
   const team = engine.currentTeam;
   const defender = engine.defendingTeam;
   let banner = '';
-  if (engine.phase === 'aiming') banner = `${config.teamNames[team]} to throw`;
+  if (engine.phase === 'aiming') banner = `${teams[team].name} to throw`;
   else if (engine.phase === 'round_break') {
     banner = 'Round over';
   }
@@ -142,7 +149,12 @@ export const Hud = ({
     engine.phase === 'round_break' || engine.phase === 'game_over';
   const summary =
     showSummary && engine.lastResult
-      ? summariseRound(engine.lastResult, engine.lastResultRound, engine.scores)
+      ? summariseRound(
+          engine.lastResult,
+          engine.lastResultRound,
+          engine.scores,
+          teamNamesOf(teams)
+        )
       : null;
 
   return (
@@ -150,11 +162,22 @@ export const Hud = ({
       <View style={styles.band}>
         {[0, 1].map((teamIndex) => (
           <View key={teamIndex} style={styles.scoreRow}>
-            <Text style={[styles.teamName, teamTextStyles[teamIndex]]}>
-              {config.teamNames[teamIndex]} {engine.scores[teamIndex]}
-            </Text>
+            <View style={styles.teamName}>
+              <Icon
+                name={teams[teamIndex].symbol}
+                size="sm"
+                color={teams[teamIndex].color}
+              />
+              <Text
+                style={[
+                  styles.teamNameText,
+                  teamTextStyles[teams[teamIndex].colorId],
+                ]}>
+                {teams[teamIndex].name} {engine.scores[teamIndex]}
+              </Text>
+            </View>
             <Lights
-              team={teamIndex}
+              team={teams[teamIndex]}
               score={resetScores?.[teamIndex] ?? engine.scores[teamIndex]}
               target={engine.mode.targetScore}
             />
@@ -163,7 +186,7 @@ export const Hud = ({
               <Icon name="cube" size="sm" color={colors.text.secondary} />
             </View>
             <Rack
-              team={teamIndex}
+              team={teams[teamIndex]}
               left={engine.shotsLeft[teamIndex]}
               total={engine.mode.cubesPerRound}
               killed={engine.roundKilled[teamIndex]}
@@ -174,8 +197,8 @@ export const Hud = ({
           {engine.phase === 'sliding' ? (
             <View style={styles.bannerSlot}>
               <WindChargeBanner
-                team={defender}
-                prompt={`${config.teamNames[defender]}: tap to fire`}
+                color={teams[defender].color}
+                prompt={`${teams[defender].name}: tap to fire`}
                 chargesLeft={engine.windChargesLeft}
               />
             </View>
@@ -205,17 +228,21 @@ export const Hud = ({
       {engine.phase === 'game_over' && (
         <View style={styles.overlay}>
           {summary && !resetScores && <RoundSummary summary={summary} />}
-          <Text style={[styles.win, teamTextStyles[engine.winner]]}>
-            {config.teamNames[engine.winner]} wins!
+          <Text
+            style={[styles.win, teamTextStyles[teams[engine.winner].colorId]]}>
+            {teams[engine.winner].name} wins!
           </Text>
           <Text style={styles.sub}>
             {engine.scores[0]} – {engine.scores[1]}
           </Text>
           {resetScores ? (
             <Text
-              style={[styles.resetting, teamTextStyles[1 - engine.winner]]}
+              style={[
+                styles.resetting,
+                teamTextStyles[teams[1 - engine.winner].colorId],
+              ]}
               accessibilityLiveRegion="polite">
-              {config.teamNames[1 - engine.winner]} resets the board…
+              {teams[1 - engine.winner].name} resets the board…
             </Text>
           ) : (
             <View style={styles.gameOverButtons}>
@@ -244,8 +271,8 @@ export const Hud = ({
 const LIGHT_SIZE = 10;
 /** Rack cube size in density independent pixels. */
 const RACK_CUBE_SIZE = 9;
-/** Width of the team name column, so the score lights line up. */
-const TEAM_NAME_WIDTH = 60;
+/** Width of the team symbol and name column, so the score lights line up. */
+const TEAM_NAME_WIDTH = 88;
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
@@ -264,17 +291,20 @@ const styles = StyleSheet.create({
   },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   teamName: {
-    ...textVariants.label,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing['3xs'],
     width: TEAM_NAME_WIDTH,
     flexShrink: 0,
   },
+  teamNameText: textVariants.label,
   // Long matches (up to 20 points) wrap onto a second row of lights on a
   // phone instead of pushing the rack off the screen.
   lights: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     flexShrink: 1,
-    gap: spacing['2xs'],
+    gap: spacing['3xs'],
   },
   light: { width: LIGHT_SIZE, height: LIGHT_SIZE, borderRadius: radii.sm },
   lightOff: { backgroundColor: colors.indicatorOff },
@@ -342,11 +372,3 @@ const styles = StyleSheet.create({
   gameOverButtons: { flexDirection: 'row', gap: spacing.sm },
   resetting: textVariants.heading,
 });
-
-/** Background fill in each team's colour, indexed by team. */
-const teamFillStyles = colors.team.map((teamColor) => ({
-  backgroundColor: teamColor,
-}));
-
-/** Text in each team's colour, indexed by team. */
-const teamTextStyles = colors.team.map((teamColor) => ({ color: teamColor }));

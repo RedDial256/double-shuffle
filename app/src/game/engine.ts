@@ -87,6 +87,8 @@ type Listener = (event: EngineEvent) => void;
 export class GameEngine {
   /** Rules of the current match, set by `startMatch()`. */
   mode: Readonly<GameMode> = defaultMode;
+  /** What the messages call each team; the player can rename them by colour. */
+  teamNames: readonly [string, string] = config.teamNames;
   phase: Phase = 'aiming';
   scores: [number, number] = [0, 0];
   roundIndex = 0;
@@ -684,7 +686,7 @@ export class GameEngine {
       this.shotsLeft[team] = 0;
       this.emit({
         type: 'message',
-        text: `THE ROUND KILLER!\n${config.teamNames[team]} loses the rest of the round.`,
+        text: `THE ROUND KILLER!\n${this.teamNames[team]} loses the rest of the round.`,
         seconds: 3,
       });
     }
@@ -696,6 +698,10 @@ export class GameEngine {
 
   private after(seconds: number, fn: () => void) {
     this.timers.push({ at: this.clock + seconds, fn });
+  }
+
+  setTeamNames(teamNames: readonly [string, string]) {
+    this.teamNames = teamNames;
   }
 
   setPaused(paused: boolean) {

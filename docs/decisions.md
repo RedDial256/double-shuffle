@@ -813,6 +813,13 @@ This builds the Deploys flow in the roadmap (#19).
   is one point and stays sharp. The web build draws icons as inline SVG,
   since every Skia canvas there takes one of the browser's few WebGL
   contexts. The team `cube` icon is our own; the bumper still uses `box`.
+* **Team colours and symbols (#96).** Five colours (red, blue, green,
+  orange, purple) and five symbols of our own (circle, cross, triangle,
+  diamond, heart), filled so they read on a cube a few points wide. A team
+  is named after its colour, so a green team is "Green" in every message.
+  Picking what the other team has swaps the two, so the teams can never
+  look alike. The symbol is drawn on every cube on the board and beside the
+  team's name in the HUD. Defaults: red circle, blue cross.
 * **Team colours and symbols.** Each team gets a symbol as well as a colour,
   so teams never differ by colour alone. Both can be changed in Settings;
   the defaults are red and blue, each with its own symbol (ties in with #33).

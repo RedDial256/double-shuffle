@@ -51,8 +51,17 @@ export const colors = {
     head: palette.brown900,
     shaft: palette.brown400,
   },
-  /** Team colours, indexed by team (0 = red, 1 = blue). */
-  team: [palette.red500, palette.blue500],
+  /**
+   * The colours a team can pick in Settings, by name. Each is bright enough
+   * for the ice and the dark background. Red and blue are the defaults.
+   */
+  team: {
+    red: palette.red500,
+    blue: palette.blue500,
+    green: palette.green500,
+    orange: palette.orange500,
+    purple: palette.purple500,
+  },
   text: {
     /** Text on an `accent` fill. */
     onAccent: palette.black,

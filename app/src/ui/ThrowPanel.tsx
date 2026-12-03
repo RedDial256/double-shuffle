@@ -4,14 +4,15 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
-import { config } from '../game/config';
 import type { GameEngine } from '../game/engine';
 import { gripOf, type HitPoint } from '../game/hitPoint';
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
+import { teamFillStyles } from './teamStyles';
 import { hitPointAt, isOnFace, pullPower } from './throwInput';
 import { useThrowStore } from './throwStore';
 import { useEngineState } from './useEngineState';
+import { useTeams } from './useTeams';
 import { WindChargeBanner } from './WindChargeBanner';
 
 /** Share of the panel's height the cube's face takes. */
@@ -59,6 +60,7 @@ type TouchMode = 'none' | 'hitting' | 'pulling';
  */
 export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
   useEngineState(engine);
+  const teams = useTeams();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const hitPoint = useThrowStore((state) => state.hitPoint);
   const power = useThrowStore((state) => state.pullPower);
@@ -175,7 +177,7 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
 
   let prompt = '';
   if (ready) {
-    prompt = `${config.teamNames[team]}: touch the cube to aim your hit, then pull the stick back and let go`;
+    prompt = `${teams[team].name}: touch the cube to aim your hit, then pull the stick back and let go`;
   }
 
   return (
@@ -195,7 +197,7 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
               <View
                 style={[
                   styles.face,
-                  teamFaceStyles[team],
+                  teamFillStyles[teams[team].colorId],
                   {
                     left: faceLeft,
                     top: faceTop,
@@ -285,8 +287,8 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
         {engine.phase === 'sliding' ? (
           <View style={styles.promptSlot}>
             <WindChargeBanner
-              team={engine.defendingTeam}
-              prompt={`${config.teamNames[engine.defendingTeam]}: tap the ice to fire`}
+              color={teams[engine.defendingTeam].color}
+              prompt={`${teams[engine.defendingTeam].name}: tap the ice to fire`}
               chargesLeft={engine.windChargesLeft}
             />
           </View>
@@ -378,8 +380,3 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
-
-/** The cube's face in each team's colour, indexed by team. */
-const teamFaceStyles = colors.team.map((teamColor) => ({
-  backgroundColor: teamColor,
-}));
