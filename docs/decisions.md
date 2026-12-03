@@ -741,7 +741,7 @@ This builds the Deploys flow in the roadmap (#19).
   tall (about 40 to 50 px on a phone), next to the system's gesture area at
   the bottom of the screen. A pull-back started low on that strip also
   moved the cube instead of aiming.
-* **The fix.** A Move cube button sits beside the view toggle, shown only
+* **The fix.** A Move cube button sits above the view toggle, shown only
   in board aim. While it is lit, a drag anywhere on the board slides the
   cube along the starting line; otherwise a drag anywhere pulls back to
   throw. Where the finger lands no longer matters (`boardTouchAction` in
@@ -750,9 +750,14 @@ This builds the Deploys flow in the roadmap (#19).
 * **The stick view is unchanged.** There a drag on the board always lines
   up and the panel throws, so nothing is ambiguous and it has no Move cube
   button.
-* **Two-line labels.** Both floating buttons put their label on two lines
-  ("Board / aim", "Stick / view", "Move / cube") so they cover less of the
-  board (`BoardToolButton`).
+* **Two-line labels, in one column.** Both floating buttons put their label
+  on two lines ("Board / aim", "Stick / view", "Move / cube") so they cover
+  less of the board (`BoardToolButton`). Move cube sits above the view
+  toggle rather than beside it, so the pair is one narrow column, and the
+  view toggle stays where it is in both views.
+* **The view toggle keeps its size.** It is sized for the wider of its two
+  labels, so it doesn't shrink or grow when it switches between "Board aim"
+  and "Stick view".
 
 ## D-37 — Performance measured with Flashlight
 

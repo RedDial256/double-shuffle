@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
@@ -10,6 +10,11 @@ type Props = {
   accessibilityHint: string;
   /** Lit up while its mode is on, for a button that toggles one. */
   selected?: boolean;
+  /**
+   * Every label the button can show, for one whose label changes. The button
+   * is sized to fit the widest, so it keeps its size when the label changes.
+   */
+  allLabels?: readonly (readonly [string, string])[];
 };
 
 /**
@@ -22,6 +27,7 @@ export const BoardToolButton = ({
   accessibilityLabel,
   accessibilityHint,
   selected,
+  allLabels = [],
 }: Props) => {
   return (
     <Pressable
@@ -36,9 +42,23 @@ export const BoardToolButton = ({
         selected && styles.selected,
         pressed && styles.pressed,
       ]}>
-      <Text style={[styles.label, selected && styles.selectedLabel]}>
-        {lines.join('\n')}
-      </Text>
+      <View>
+        {/* Invisible copies of the other labels widen the button to fit the
+            widest of them without making it taller. */}
+        {allLabels.map((labelLines) => (
+          <Text
+            key={labelLines.join(' ')}
+            style={[styles.label, styles.sizer]}
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants">
+            {labelLines.join('\n')}
+          </Text>
+        ))}
+        <Text style={[styles.label, selected && styles.selectedLabel]}>
+          {lines.join('\n')}
+        </Text>
+      </View>
     </Pressable>
   );
 };
@@ -63,4 +83,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   selectedLabel: { color: colors.text.onAccent },
+  sizer: { height: 0, opacity: 0, overflow: 'hidden' },
 });
