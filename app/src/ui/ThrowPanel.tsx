@@ -166,15 +166,14 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
   const markerLeft = ((hitPoint.horizontal + 1) / 2) * faceSize;
   const markerTop = ((hitPoint.vertical + 1) / 2) * faceSize;
 
-  // The stick lines up under the hit point, then comes back and grows with
-  // the pull until its head wraps the cube (panelStick.ts).
-  const hitCentreX = faceLeft + markerLeft;
+  // The stick wraps the cube at rest, then comes back and grows with the
+  // pull (panelStick.ts).
   const headStyle = useAnimatedStyle(() => {
-    const stick = panelStickLayout(
-      stickPull.value,
-      { left: faceLeft, top: faceTop, size: faceSize },
-      hitCentreX
-    );
+    const stick = panelStickLayout(stickPull.value, {
+      left: faceLeft,
+      top: faceTop,
+      size: faceSize,
+    });
     return {
       left: stick.centreX - stick.headWidth / 2,
       top: stick.headTop,
@@ -186,11 +185,11 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
     };
   });
   const shaftStyle = useAnimatedStyle(() => {
-    const stick = panelStickLayout(
-      stickPull.value,
-      { left: faceLeft, top: faceTop, size: faceSize },
-      hitCentreX
-    );
+    const stick = panelStickLayout(stickPull.value, {
+      left: faceLeft,
+      top: faceTop,
+      size: faceSize,
+    });
     return {
       left: stick.centreX - stick.shaftWidth / 2,
       top: stick.headTop + stick.headHeight,

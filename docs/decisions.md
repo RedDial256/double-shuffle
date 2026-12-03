@@ -549,10 +549,10 @@ shooter's point of view).
   stick. Pull it back (down) and let go to throw. The pull's length sets the
   power: full power at 220 px, or at 85% of the room below the finger when
   there is less, never under 60 px, and nothing below a 12 px dead zone. The
-  stick lines up under the hit point. As the pull builds it comes back
-  towards the shooter, growing like something coming closer and centring on
-  the cube, and at full power its head is a little wider than the cube with
-  the prongs rising either side of the face, so it wraps the cube (the
+  stick is centred on the cube. At rest its head is a little wider than the
+  cube, with the prongs rising either side of the face, so it wraps the
+  cube. As the pull builds it comes back towards the shooter: it slides
+  down clear of the cube and grows, like something coming closer (the
   user's request; `src/ui/panelStick.ts`). The face is drawn over it.
   Letting go animates it back with Reanimated: a quick 90 ms strike on a
   throw, a 160 ms ease when the pull was undone. An earlier version swiped up from anywhere,
