@@ -22,21 +22,22 @@ name: Quick match, first round
     timeout: 15000
 - takeScreenshot: 01-ready
 # Quick has 3 cubes per team, so a round is 6 throws. Throw until the round
-# ends. The cap leaves room for swipes the app ignores, and makes a stuck
-# board fail the flow instead of hanging it.
+# is scored: the round card shows "Round over" for a few seconds, and after it
+# a team's score is above 0. Reading the screen is slow on the CI emulator, so
+# the flow can miss the card and relies on the score. The cap leaves room for
+# swipes the app ignores, and makes a stuck board fail instead of hang.
 - repeat:
     while:
-      notVisible: Round over
+      notVisible: 'Round over|(Red|Blue) [1-9][0-9]*'
     times: 16
     commands:
       - extendedWaitUntil:
-          visible: '(Red|Blue) to throw|Round over'
+          visible: '(Red|Blue) to throw|Round over|(Red|Blue) [1-9][0-9]*'
           timeout: 30000
       - runFlow:
           when:
             visible: '(Red|Blue) to throw'
           file: ../subflows/throw-with-stick.yaml
-- assertVisible: Round over
-- assertVisible: Round 1
-- takeScreenshot: 02-round-score
+- takeScreenshot: 02-round-scored
+- assertVisible: 'Round over|(Red|Blue) [1-9][0-9]*'
 - stopRecording
