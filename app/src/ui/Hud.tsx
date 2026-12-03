@@ -266,12 +266,20 @@ const styles = StyleSheet.create({
   teamName: {
     ...textVariants.label,
     width: TEAM_NAME_WIDTH,
+    flexShrink: 0,
   },
-  lights: { flexDirection: 'row', gap: spacing['2xs'] },
+  // Long matches (up to 20 points) wrap onto a second row of lights on a
+  // phone instead of pushing the rack off the screen.
+  lights: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    flexShrink: 1,
+    gap: spacing['2xs'],
+  },
   light: { width: LIGHT_SIZE, height: LIGHT_SIZE, borderRadius: radii.sm },
   lightOff: { backgroundColor: colors.indicatorOff },
   rackSlot: { marginLeft: 'auto' },
-  rack: { flexDirection: 'row', gap: spacing['3xs'] },
+  rack: { flexDirection: 'row', gap: spacing['3xs'], flexShrink: 0 },
   rackKilled: { opacity: opacity.disabled },
   rackCube: {
     width: RACK_CUBE_SIZE,
