@@ -561,9 +561,9 @@ shooter's point of view).
   floats in the same spot in both views, at the top left of the panel, so
   in board aim it doesn't sit over the platform where the cube is lined up.
   It is outside both touch areas. In board aim the panel is hidden and
-  the board fills the screen. A drag on the ice pulls back from the cube
-  (the `aimDrag*` settings, up to 22° to each side), and a drag on the
-  shooter's platform lines up. The throw is a centre hit. The choice is
+  the board fills the screen. A drag pulls back from the cube (the
+  `aimDrag*` settings, up to 22° to each side), and the Move cube button
+  switches a drag to lining up (D-36). The throw is a centre hit. The choice is
   saved with the settings as `throwView` (`'stick'` or `'board'`).
 * **What a hit does** (`src/game/hitPoint.ts`, `engine.launch(dx, dy, power,
   hitPoint)`). Each axis runs from -1 to 1, and every effect scales with the
@@ -704,3 +704,26 @@ This builds the Deploys flow in the roadmap (#19).
   needs a paid EAS plan, the updates only reach internal preview builds
   over HTTPS from Expo's servers, and the risk it guards against is a
   tampered update. Revisit before store builds in M5.
+
+## D-36 — A button to move the cube in board aim
+
+* **The problem.** In board aim, lining the cube up worked only some of the
+  time. The board picked between aiming and lining up by where the finger
+  landed: below the starting line it lined up, above it aimed. The cube
+  itself sits just above the line, so a touch on the cube aimed instead of
+  moving it, and the strip of platform below the line is only 2.5 blocks
+  tall (about 40 to 50 px on a phone), next to the system's gesture area at
+  the bottom of the screen. A pull-back started low on that strip also
+  moved the cube instead of aiming.
+* **The fix.** A Move cube button sits beside the view toggle, shown only
+  in board aim. While it is lit, a drag anywhere on the board slides the
+  cube along the starting line; otherwise a drag anywhere pulls back to
+  throw. Where the finger lands no longer matters (`boardTouchAction` in
+  `src/ui/boardTouch.ts`). The mode stays until the player presses the
+  button again, and each match starts in throw mode. It isn't saved.
+* **The stick view is unchanged.** There a drag on the board always lines
+  up and the panel throws, so nothing is ambiguous and it has no Move cube
+  button.
+* **Two-line labels.** Both floating buttons put their label on two lines
+  ("Board / aim", "Stick / view", "Move / cube") so they cover less of the
+  board (`BoardToolButton`).

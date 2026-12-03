@@ -1,6 +1,6 @@
 # Double Shuffle — Roadmap to v1
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-03_
 
 This is the living plan for getting Double Shuffle to a solid v1. It sits next
 to `game-design.md` (the rules), `implementation-brief.md` (scope and
@@ -68,6 +68,7 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 9 | Versioning | Decided: automated SemVer with release-please, 0.x → beta → rc → 1.0.0 (D-17) | — |
 | 10 | Throwing from the shooter's point of view (split screen, hit point on the cube) | Decided: all of it in 0.2.0 (D-23) | — |
 | 11 | Empty space beside the rink on tall screens | Decided: crop the platforms so the rink scales up (D-27) | — |
+| 12 | Lining up the cube in board aim | Decided: a Move cube toggle instead of guessing from where the finger lands (D-36) | — |
 
 ## Milestones
 
