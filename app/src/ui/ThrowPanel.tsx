@@ -3,12 +3,22 @@ import type { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { config } from '../game/config';
 import type { GameEngine } from '../game/engine';
 import { gripOf, type HitPoint } from '../game/hitPoint';
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
+import {
+  panelStickLayout,
+  STICK_RETURN_MS,
+  STICK_STRIKE_MS,
+} from './panelStick';
 import { hitPointAt, isOnFace, pullPower } from './throwInput';
 import { useThrowStore } from './throwStore';
 import { useEngineState } from './useEngineState';
@@ -17,15 +27,8 @@ import { useEngineState } from './useEngineState';
 const FACE_HEIGHT_SHARE = 0.55;
 /** Share of the panel's width the cube's face may take. */
 const FACE_WIDTH_SHARE = 0.45;
-/** Stick sizes as shares of the face. */
-const STICK_HEAD_WIDTH = 0.42;
-const STICK_HEAD_HEIGHT = 0.2;
-const STICK_PRONG_THICKNESS = 0.07;
-const STICK_SHAFT_WIDTH = 0.12;
 /** Diameter of the hit marker, as a share of the face. */
 const HIT_MARKER_SIZE = 0.16;
-/** Room kept clear for the prompt at the bottom of the panel, in pixels. */
-const PROMPT_ROOM = spacing['4xl'];
 /** Width of the power meter in pixels. */
 const POWER_METER_WIDTH = 10;
 /** Lines that split the face into a 3×3 guide. */
@@ -64,6 +67,9 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
   const chooseHitPoint = useThrowStore((state) => state.chooseHitPoint);
   const setPullPower = useThrowStore((state) => state.setPullPower);
   const resetThrow = useThrowStore((state) => state.reset);
+  // How far the stick is pulled back, 0 to 1. It follows the pull, and
+  // animates back to rest when the finger lets go.
+  const stickPull = useSharedValue(0);
 
   const faceSize = Math.max(
     0,
@@ -126,6 +132,7 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
           current.roomBelowStartPx
         );
         setPullPower(current.power);
+        stickPull.value = current.power;
       }
     },
     onFinalize: (event) => {
@@ -133,8 +140,14 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
       const wasPulling = current.mode === 'pulling';
       current.mode = 'none';
       setPullPower(0);
-      if (!wasPulling || event.canceled || !engine.canAim()) return;
-      if (current.power > 0) {
+      const throws =
+        wasPulling && !event.canceled && engine.canAim() && current.power > 0;
+      // A throw snaps the stick forward into the cube; a pull let go
+      // without one eases it back.
+      stickPull.value = withTiming(0, {
+        duration: throws ? STICK_STRIKE_MS : STICK_RETURN_MS,
+      });
+      if (throws) {
         engine.launch(0, -1, current.power, useThrowStore.getState().hitPoint);
         resetThrow();
       }
@@ -153,20 +166,45 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
   const markerLeft = ((hitPoint.horizontal + 1) / 2) * faceSize;
   const markerTop = ((hitPoint.vertical + 1) / 2) * faceSize;
 
-  // The stick lines up under the hit point and follows the pull back.
-  const headWidth = faceSize * STICK_HEAD_WIDTH;
-  const headHeight = faceSize * STICK_HEAD_HEIGHT;
-  const prong = Math.max(spacing['3xs'], faceSize * STICK_PRONG_THICKNESS);
-  const shaftWidth = faceSize * STICK_SHAFT_WIDTH;
-  const stickCentreX = faceLeft + markerLeft;
-  const restTop = faceTop + faceSize + spacing['2xs'];
-  // At full power the head stops just above the prompt, so it never leaves
-  // the panel even when the finger does.
-  const pullRoom = Math.max(
-    0,
-    size.height - restTop - headHeight - PROMPT_ROOM
-  );
-  const headTop = restTop + power * pullRoom;
+  // The stick wraps the cube at rest, then comes back and grows with the
+  // pull (panelStick.ts).
+  const face = { left: faceLeft, top: faceTop, size: faceSize };
+  const faceCentreX = faceLeft + faceSize / 2;
+  // The power bar clears the stick at its widest, and the hit label clears
+  // it at rest: lower down, where the stick grows wider, the label has
+  // already ended.
+  const powerTrackLeft =
+    faceCentreX + panelStickLayout(1, face).headWidth / 2 + spacing.md;
+  const hitLabelRight =
+    faceCentreX - panelStickLayout(0, face).headWidth / 2 - spacing.md;
+  const headStyle = useAnimatedStyle(() => {
+    const stick = panelStickLayout(stickPull.value, {
+      left: faceLeft,
+      top: faceTop,
+      size: faceSize,
+    });
+    return {
+      left: stick.centreX - stick.headWidth / 2,
+      top: stick.headTop,
+      width: stick.headWidth,
+      height: stick.headHeight,
+      borderLeftWidth: stick.prong,
+      borderRightWidth: stick.prong,
+      borderBottomWidth: stick.prong,
+    };
+  });
+  const shaftStyle = useAnimatedStyle(() => {
+    const stick = panelStickLayout(stickPull.value, {
+      left: faceLeft,
+      top: faceTop,
+      size: faceSize,
+    });
+    return {
+      left: stick.centreX - stick.shaftWidth / 2,
+      top: stick.headTop + stick.headHeight,
+      width: stick.shaftWidth,
+    };
+  });
 
   let prompt = '';
   if (ready) {
@@ -184,6 +222,9 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
         accessibilityHint="Touch the cube to choose where to hit it, then pull the stick back and let go to throw">
         {faceSize > 0 && (
           <>
+            {/* Under the face, so the prongs pass behind the cube. */}
+            <Animated.View style={[styles.stickShaft, shaftStyle]} />
+            <Animated.View style={[styles.stickHead, headStyle]} />
             <View
               style={[
                 styles.face,
@@ -222,35 +263,11 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
             </View>
             <View
               style={[
-                styles.stickShaft,
-                {
-                  left: stickCentreX - shaftWidth / 2,
-                  top: headTop + headHeight,
-                  width: shaftWidth,
-                },
-              ]}
-            />
-            <View
-              style={[
-                styles.stickHead,
-                {
-                  left: stickCentreX - headWidth / 2,
-                  top: headTop,
-                  width: headWidth,
-                  height: headHeight,
-                  borderLeftWidth: prong,
-                  borderRightWidth: prong,
-                  borderBottomWidth: prong,
-                },
-              ]}
-            />
-            <View
-              style={[
                 styles.powerTrack,
                 {
                   top: faceTop,
                   height: faceSize,
-                  left: faceLeft + faceSize + spacing.md,
+                  left: powerTrackLeft,
                 },
               ]}>
               <View
@@ -265,8 +282,8 @@ export const ThrowPanel = ({ engine }: { engine: GameEngine }) => {
                 styles.hitLabel,
                 {
                   top: faceTop + faceSize / 2,
-                  right: faceLeft + faceSize + spacing.md,
-                  maxWidth: faceLeft - spacing.lg,
+                  right: size.width - hitLabelRight,
+                  maxWidth: hitLabelRight - spacing.sm,
                 },
               ]}>
               {describeHit(hitPoint)}
