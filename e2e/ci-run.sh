@@ -26,7 +26,11 @@ flows=("$@")
 # log shows why without downloading the artifact.
 show_failure() {
   echo "::group::Screen at the failure"
-  maestro hierarchy 2>/dev/null | grep -E '"(text|accessibilityText|resource-id)" : "[^"]+"' || true
+  maestro hierarchy 2>/dev/null | grep -E '"(text|accessibilityText|bounds)" : "[^"]+"' || true
+  echo "::endgroup::"
+  echo "::group::Steps Maestro ran"
+  find "$output_dir/debug" -name 'commands-*.json' -exec jq -r \
+    '.[] | "\(.metadata.status) \(.command | keys[0]) \(.command | .[keys[0]] | (.selector.textRegex // .textRegex // .startPoint // "")) \(.metadata.error.message // "")"' {} + || true
   echo "::endgroup::"
   echo "::group::App errors from logcat"
   adb logcat -d -s ReactNativeJS:V AndroidRuntime:E ReactNative:E expo-updates:V | tail -200 || true
