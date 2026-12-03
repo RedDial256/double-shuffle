@@ -49,7 +49,7 @@ const PauseScreen = () => {
         <MenuButton
           label="Settings"
           icon="settings-cog"
-          accessibilityHint="Turn sound and haptics on or off"
+          accessibilityHint="Sound, haptics and team colours"
           onPress={() =>
             router.push({ pathname: '/settings', params: { from: 'pause' } })
           }

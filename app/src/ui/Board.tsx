@@ -35,11 +35,14 @@ import type { GameEngine } from '../game/engine';
 import { spreadLimit, spreadSigma } from '../game/throwSpread';
 import { colors, opacity as opacityLevels } from '../theme';
 
+import { CanvasIcon } from './icons/CanvasIcon';
 import { useSettingsStore } from './settingsStore';
 import { spriteSlots } from './spriteSlots';
+import type { Team } from './teams';
 import { useThrowStore } from './throwStore';
 import { useBoardGesture } from './useBoardGesture';
 import { useEngineState } from './useEngineState';
+import { useTeams } from './useTeams';
 
 /**
  * Per cube: x, y, angle, visible, blast flash (1 just hit, fading to 0).
@@ -80,6 +83,7 @@ type Props = {
 };
 
 export const Board = ({ engine }: Props) => {
+  const teams = useTeams();
   const [size, setSize] = useState({ w: 0, h: 0 });
   useEngineState(engine);
   const frame = useSharedValue<number[]>([]);
@@ -328,7 +332,7 @@ export const Board = ({ engine }: Props) => {
               key={`c${slotIndex}`}
               frame={frame}
               index={slotIndex}
-              team={engine.cubes[slotIndex]?.team ?? 0}
+              team={teams[engine.cubes[slotIndex]?.team ?? 0]}
               knocked={engine.cubes[slotIndex]?.knockedBack ?? false}
               highlight={
                 !showResult
@@ -349,7 +353,7 @@ export const Board = ({ engine }: Props) => {
             />
           ))}
 
-          <AimOverlay aim={aim} team={engine.currentTeam} />
+          <AimOverlay aim={aim} team={teams[engine.currentTeam]} />
         </Group>
       </Canvas>
       <GestureDetector gesture={gesture}>
@@ -368,11 +372,11 @@ const CubeSprite = ({
 }: {
   frame: SharedValue<number[]>;
   index: number;
-  team: number;
+  team: Team;
   knocked: boolean;
   highlight: 'none' | 'scored' | 'dimmed';
 }) => {
-  const base = colors.team[team];
+  const base = team.color;
   const transform = useDerivedValue(() => {
     const frameValues = frame.value;
     const offset = index * CUBE_STRIDE;
@@ -413,12 +417,13 @@ const CubeSprite = ({
           color={shade(base, -0.25)}
         />
         <Rect x={-0.38} y={-0.38} width={0.76} height={0.76} color={base} />
-        <Rect
-          x={-0.18}
-          y={-0.18}
-          width={0.36}
-          height={0.36}
-          color={shade(base, 0.35)}
+        {/* The team's symbol, so teams never differ by colour alone. */}
+        <CanvasIcon
+          name={team.symbol}
+          x={-CUBE_SYMBOL_SIZE / 2}
+          y={-CUBE_SYMBOL_SIZE / 2}
+          size={CUBE_SYMBOL_SIZE}
+          color={shade(base, 0.55)}
         />
         {knocked && (
           <Rect
@@ -442,6 +447,9 @@ const CubeSprite = ({
     </Group>
   );
 };
+
+/** Size of the team symbol on a cube, as a share of the cube. */
+const CUBE_SYMBOL_SIZE = 0.6;
 
 /** How far a bumper's shadow falls, as a share of its half size. */
 const BUMPER_SHADOW_SHIFT = 0.35;
@@ -598,9 +606,9 @@ const AimOverlay = ({
   team,
 }: {
   aim: SharedValue<number[]>;
-  team: number;
+  team: Team;
 }) => {
-  const color = shade(colors.team[team], 0.2);
+  const color = shade(team.color, 0.2);
   const p1 = useDerivedValue(() => vec(aim.value[1], aim.value[2]));
   const p2 = useDerivedValue(() => vec(aim.value[3], aim.value[4]));
   const opacity = useDerivedValue(() => aim.value[0]);

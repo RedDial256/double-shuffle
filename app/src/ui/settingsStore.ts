@@ -10,6 +10,14 @@ import {
   presetModes,
 } from '../game/mode';
 
+import {
+  defaultTeamLooks,
+  sanitizeTeamLooks,
+  type TeamLook,
+  type TeamLooks,
+  withTeamLook,
+} from './teams';
+
 /** A preset's id, or 'custom'. */
 export type ModeChoice = string;
 
@@ -29,6 +37,8 @@ export type SavedSettings = {
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   throwView: ThrowView;
+  /** Each team's colour and symbol, red and blue by default (D-38). */
+  teamLooks: TeamLooks;
 };
 
 type SettingsActions = {
@@ -37,6 +47,8 @@ type SettingsActions = {
   setSoundEnabled: (enabled: boolean) => void;
   setHapticsEnabled: (enabled: boolean) => void;
   setThrowView: (throwView: ThrowView) => void;
+  /** Changes a team's colour or symbol, swapping with the other team if needed. */
+  setTeamLook: (team: number, change: Partial<TeamLook>) => void;
 };
 
 export type SettingsState = SavedSettings & SettingsActions;
@@ -47,6 +59,7 @@ export const defaultSavedSettings: Readonly<SavedSettings> = Object.freeze({
   soundEnabled: true,
   hapticsEnabled: true,
   throwView: 'stick',
+  teamLooks: defaultTeamLooks,
 });
 
 /** Bump when the saved shape changes, and teach `sanitizeSavedSettings` the old one. */
@@ -85,12 +98,13 @@ export const sanitizeSavedSettings = (saved: unknown): SavedSettings => {
     throwView: throwViews.includes(fields.throwView as ThrowView)
       ? (fields.throwView as ThrowView)
       : defaultSavedSettings.throwView,
+    teamLooks: sanitizeTeamLooks(fields.teamLooks),
   };
 };
 
 /**
- * The player's choices: the mode for the next match, the Custom options and
- * the sound and haptics toggles. Saved on the device with AsyncStorage
+ * The player's choices: the mode for the next match, the Custom options,
+ * the sound and haptics toggles and the teams' colours and symbols. Saved on the device with AsyncStorage
  * (docs/decisions.md D-26). Reading it back is asynchronous, so the first
  * frame after launch shows the defaults.
  */
@@ -114,6 +128,10 @@ export const useSettingsStore = create<SettingsState>()(
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
       setThrowView: (throwView) => set({ throwView }),
+      setTeamLook: (team, change) =>
+        set((state) => ({
+          teamLooks: withTeamLook(state.teamLooks, team, change),
+        })),
     }),
     {
       name: 'double-shuffle-settings',
@@ -126,6 +144,7 @@ export const useSettingsStore = create<SettingsState>()(
         soundEnabled: state.soundEnabled,
         hapticsEnabled: state.hapticsEnabled,
         throwView: state.throwView,
+        teamLooks: state.teamLooks,
       }),
       merge: (saved, current) => ({
         ...current,

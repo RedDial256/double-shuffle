@@ -123,7 +123,8 @@ export const config = {
   /** How long the end-of-round summary stays up before the next round. */
   roundBreakDelay: 9,
 
-  teamNames: ['Red', 'Blue'],
+  /** The default names; the player can recolour and so rename the teams. */
+  teamNames: ['Red', 'Blue'] as readonly [string, string],
 };
 
 export const iceLength = () => config.band * 6 + config.neutral;

@@ -154,9 +154,9 @@ again without touching code.
 * E2E tests before each release: first explore the tools (Maestro and Maestro
   Studio, Detox), then run the critical flows in the release flow and deploy
   the preview build only if they pass (#93).
-* Iconography (#96): the `Icon` component, `iconSize` tokens and the icons
-  in the places D-38 lists are in. Left: configurable team colours and
-  symbols, and our own bumper, wind charge and Round Killer icons.
+* Iconography (#96): the `Icon` component, `iconSize` tokens, the icons in
+  the places D-38 lists, and team colours and symbols in Settings are in.
+  Left: our own bumper, wind charge and Round Killer icons.
 * Motion with Reanimated and Skia for onboarding hints, game feedback and
   key moments, respecting "reduce motion" (#99, D-39).
 * Order: icons (#96), then motion and the spotlight (#99), then onboarding

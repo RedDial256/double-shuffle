@@ -9,7 +9,7 @@
  * where they overlap. The cross on `volume-x` is moved up a fraction of a
  * pixel so it lands on the grid like the rest.
  *
- * The team cube is ours. The bumper, wind charge and Round Killer get icons
+ * The team cube and the team symbols are ours. The bumper, wind charge and Round Killer get icons
  * of our own during the art pass; `box`, `wind` and `bomb` stand in.
  */
 
@@ -42,6 +42,85 @@ const ownIconPaths = {
       '..XXXXXXXX..',
       '..XXXXXXXX..',
       '...XXXXXX...',
+    ]),
+  ],
+  /** A team symbol: a filled circle. */
+  circle: [
+    pixelArtPath([
+      '............',
+      '....XXXX....',
+      '..XXXXXXXX..',
+      '..XXXXXXXX..',
+      '.XXXXXXXXXX.',
+      '.XXXXXXXXXX.',
+      '.XXXXXXXXXX.',
+      '.XXXXXXXXXX.',
+      '..XXXXXXXX..',
+      '..XXXXXXXX..',
+      '....XXXX....',
+    ]),
+  ],
+  /** A team symbol: a cross. */
+  cross: [
+    pixelArtPath([
+      '............',
+      '.XX......XX.',
+      '.XXX....XXX.',
+      '..XXX..XXX..',
+      '...XXXXXX...',
+      '....XXXX....',
+      '....XXXX....',
+      '...XXXXXX...',
+      '..XXX..XXX..',
+      '.XXX....XXX.',
+      '.XX......XX.',
+    ]),
+  ],
+  /** A team symbol: a triangle. */
+  triangle: [
+    pixelArtPath([
+      '............',
+      '.....XX.....',
+      '.....XX.....',
+      '....XXXX....',
+      '....XXXX....',
+      '...XXXXXX...',
+      '...XXXXXX...',
+      '..XXXXXXXX..',
+      '..XXXXXXXX..',
+      '.XXXXXXXXXX.',
+      '.XXXXXXXXXX.',
+    ]),
+  ],
+  /** A team symbol: a diamond. */
+  diamond: [
+    pixelArtPath([
+      '............',
+      '.....XX.....',
+      '....XXXX....',
+      '...XXXXXX...',
+      '..XXXXXXXX..',
+      '.XXXXXXXXXX.',
+      '.XXXXXXXXXX.',
+      '..XXXXXXXX..',
+      '...XXXXXX...',
+      '....XXXX....',
+      '.....XX.....',
+    ]),
+  ],
+  /** A team symbol: a heart. */
+  heart: [
+    pixelArtPath([
+      '............',
+      '............',
+      '..XXX..XXX..',
+      '.XXXXXXXXXX.',
+      '.XXXXXXXXXX.',
+      '.XXXXXXXXXX.',
+      '..XXXXXXXX..',
+      '...XXXXXX...',
+      '....XXXX....',
+      '.....XX.....',
     ]),
   ],
 } as const;

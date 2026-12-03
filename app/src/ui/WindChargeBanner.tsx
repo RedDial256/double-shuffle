@@ -9,12 +9,12 @@ import { Icon } from './icons/Icon';
  * wind charge they have left, in their team's colour (D-38).
  */
 export const WindChargeBanner = ({
-  team,
+  color,
   prompt,
   chargesLeft,
 }: {
-  /** The defending team, who fires the charges. */
-  team: number;
+  /** The colour of the defending team, who fires the charges. */
+  color: string;
   prompt: string;
   chargesLeft: number;
 }) => {
@@ -31,7 +31,7 @@ export const WindChargeBanner = ({
           <Text style={styles.none}>No charges left</Text>
         ) : (
           Array.from({ length: chargesLeft }, (_, chargeIndex) => (
-            <Icon key={chargeIndex} name="wind" color={colors.team[team]} />
+            <Icon key={chargeIndex} name="wind" color={color} />
           ))
         )}
       </View>

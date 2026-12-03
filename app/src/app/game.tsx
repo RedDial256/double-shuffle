@@ -12,9 +12,11 @@ import { useGameEngine } from '../ui/GameEngineContext';
 import { Hud } from '../ui/Hud';
 import { useMatchSetup } from '../ui/matchSetup';
 import { useSettingsStore } from '../ui/settingsStore';
+import { teamNamesOf } from '../ui/teams';
 import { ThrowPanel } from '../ui/ThrowPanel';
 import { useThrowStore } from '../ui/throwStore';
 import { ThrowViewToggle } from '../ui/ThrowViewToggle';
+import { useTeams } from '../ui/useTeams';
 
 /** Shares of the height under the score band for the board and the throw panel. */
 const BOARD_SHARE = 7;
@@ -25,6 +27,13 @@ const GameScreen = () => {
   const engine = useGameEngine();
   const { selectedMode } = useMatchSetup();
   const throwView = useSettingsStore((state) => state.throwView);
+  const teams = useTeams();
+
+  // The engine's messages name the teams as the player coloured them, even
+  // when that changes from Settings mid-match.
+  useEffect(() => {
+    engine.setTeamNames(teamNamesOf(teams));
+  }, [engine, teams]);
 
   // Every visit to this screen is a new match, with the mode picked before
   // it. Changing the mode mid-match (not possible today) must not restart.
