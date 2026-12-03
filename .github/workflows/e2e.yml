@@ -61,7 +61,7 @@ jobs:
         run: >-
           ./gradlew assembleRelease --no-daemon --max-workers=2
           -PreactNativeArchitectures=x86_64
-          -Porg.gradle.jvmargs=-Xmx6g
+          "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g"
           -Pkotlin.compiler.execution.strategy=in-process
       - name: Install Maestro
         run: |
