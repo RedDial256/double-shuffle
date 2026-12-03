@@ -6,6 +6,10 @@ name: Quick match, first round
 - launchApp:
     clearState: true
 - startRecording: quick-match-first-round
+# A cold start of a release build on the CI emulator can take a while.
+- extendedWaitUntil:
+    visible: Play
+    timeout: 60000
 - tapOn: Play
 - tapOn: Quick
 - tapOn: Start Quick

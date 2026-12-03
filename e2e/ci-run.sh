@@ -18,8 +18,22 @@ adb install -r "$apk_path"
 flows=("$@")
 [[ ${#flows[@]} -gt 0 ]] || flows=("$E2E_DIR/flows")
 
+# On a failure, print what was on screen and the app's errors, so the job
+# log shows why without downloading the artifact.
+show_failure() {
+  echo "::group::Screen at the failure"
+  maestro hierarchy 2>/dev/null | grep -E '"(text|accessibilityText|resource-id)" : "[^"]+"' || true
+  echo "::endgroup::"
+  echo "::group::App errors from logcat"
+  adb logcat -d -s ReactNativeJS:V AndroidRuntime:E ReactNative:E expo-updates:V | tail -200 || true
+  echo "::endgroup::"
+}
+
 maestro test "${flows[@]}" \
   --format junit \
   --output "$output_dir/report.xml" \
   --test-output-dir "$output_dir" \
-  --debug-output "$output_dir/debug"
+  --debug-output "$output_dir/debug" || {
+  show_failure
+  exit 1
+}
