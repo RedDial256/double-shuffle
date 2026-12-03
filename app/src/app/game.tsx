@@ -7,11 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '../theme';
 import { isAppInForeground } from '../ui/appState';
 import { Board } from '../ui/Board';
+import { BoardTouchToggle } from '../ui/BoardTouchToggle';
 import { useGameEngine } from '../ui/GameEngineContext';
 import { Hud } from '../ui/Hud';
 import { useMatchSetup } from '../ui/matchSetup';
 import { useSettingsStore } from '../ui/settingsStore';
 import { ThrowPanel } from '../ui/ThrowPanel';
+import { useThrowStore } from '../ui/throwStore';
 import { ThrowViewToggle } from '../ui/ThrowViewToggle';
 
 /** Shares of the height under the score band for the board and the throw panel. */
@@ -30,6 +32,7 @@ const GameScreen = () => {
   useEffect(() => {
     engine.startMatch(startMode);
     engine.setPaused(false);
+    useThrowStore.getState().setBoardTouchMode('throw');
   }, [engine, startMode]);
 
   const openPause = useCallback(() => router.push('/pause'), []);
@@ -79,8 +82,9 @@ const GameScreen = () => {
             ) : (
               <Board engine={engine} />
             )}
-            <View style={styles.toggle}>
+            <View style={styles.toggles}>
               <ThrowViewToggle />
+              {throwView === 'board' && <BoardTouchToggle />}
             </View>
           </View>
         }
@@ -103,9 +107,11 @@ const styles = StyleSheet.create({
   throwPanel: { flex: PANEL_SHARE },
   // The view toggle floats in the same spot in both views, at the top left
   // of the throw panel, and outside the touch areas so a press on it is never
-  // taken for a throw.
-  toggle: {
+  // taken for a throw. In the board view the Move cube toggle sits beside it.
+  toggles: {
     position: 'absolute',
+    flexDirection: 'row',
+    gap: spacing.xs,
     top: `${(BOARD_SHARE / (BOARD_SHARE + PANEL_SHARE)) * 100}%`,
     left: spacing.xs,
     marginTop: spacing.xs,
