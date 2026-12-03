@@ -10,7 +10,7 @@ import { boardResetSteps } from './boardReset';
 import { PauseButton } from './PauseButton';
 import { RoundSummary } from './RoundSummary';
 
-function Lights({
+const Lights = ({
   team,
   score,
   target,
@@ -18,7 +18,7 @@ function Lights({
   team: number;
   score: number;
   target: number;
-}) {
+}) => {
   return (
     <View style={styles.lights}>
       {Array.from({ length: target }, (_, pointIndex) => (
@@ -32,10 +32,10 @@ function Lights({
       ))}
     </View>
   );
-}
+};
 
 /** Cubes the team still has to throw this round, like the rack beside the rink. */
-function Rack({
+const Rack = ({
   team,
   left,
   total,
@@ -45,7 +45,7 @@ function Rack({
   left: number;
   total: number;
   killed: boolean;
-}) {
+}) => {
   return (
     <View style={[styles.rack, killed && styles.rackKilled]}>
       {Array.from({ length: total }, (_, cubeIndex) => (
@@ -56,7 +56,7 @@ function Rack({
       ))}
     </View>
   );
-}
+};
 
 /** Time each score light takes to go out during the board reset. */
 const RESET_STEP_MS = 90;
@@ -66,7 +66,7 @@ const RESET_STEP_MS = 90;
  * lights, cubes left, whose turn it is and Pause), the board filling the rest,
  * and the toast, round summary and game-over overlays above both.
  */
-export function Hud({
+export const Hud = ({
   engine,
   board,
   onPause,
@@ -78,7 +78,7 @@ export function Hud({
   onPause: () => void;
   /** Leaves the match from the game-over screen. */
   onQuitToHome: () => void;
-}) {
+}) => {
   const [, bump] = useReducer((count: number) => count + 1, 0);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -224,7 +224,7 @@ export function Hud({
       )}
     </View>
   );
-}
+};
 
 /** Score light size in density independent pixels. */
 const LIGHT_SIZE = 10;

@@ -3,11 +3,11 @@
  * public sources (docs/decisions.md D-29); keep it text only, with no
  * Minecraft or Hermitcraft logos, skins, screenshots or textures.
  */
-export interface HistorySection {
+export type HistorySection = {
   id: string;
   title: string;
   paragraphs: string[];
-}
+};
 
 export const history: readonly HistorySection[] = [
   {

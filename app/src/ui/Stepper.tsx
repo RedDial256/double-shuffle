@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
 /** A number setting with − and + buttons, kept within `min` and `max`. */
-export function Stepper({
+export const Stepper = ({
   label,
   value,
   min,
@@ -15,7 +15,7 @@ export function Stepper({
   min: number;
   max: number;
   onChange: (value: number) => void;
-}) {
+}) => {
   const canDecrease = value > min;
   const canIncrease = value < max;
   return (
@@ -43,9 +43,9 @@ export function Stepper({
       </View>
     </View>
   );
-}
+};
 
-function StepButton({
+const StepButton = ({
   symbol,
   enabled,
   accessibilityLabel,
@@ -55,7 +55,7 @@ function StepButton({
   enabled: boolean;
   accessibilityLabel: string;
   onPress: () => void;
-}) {
+}) => {
   return (
     <Pressable
       onPress={onPress}
@@ -68,7 +68,7 @@ function StepButton({
       <Text style={styles.stepSymbol}>{symbol}</Text>
     </Pressable>
   );
-}
+};
 
 /** Width and height of a − or + button. */
 const STEP_BUTTON_SIZE = 36;

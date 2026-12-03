@@ -18,7 +18,7 @@ import { ScreenHeader } from '../ui/ScreenHeader';
 import { Stepper } from '../ui/Stepper';
 
 /** Pick the rules before a match: a preset, or Custom with a few options. */
-export default function NewMatchScreen() {
+const NewMatchScreen = () => {
   const {
     modeChoice,
     customSettings,
@@ -98,10 +98,12 @@ export default function NewMatchScreen() {
       </View>
     </SafeAreaView>
   );
-}
+};
+
+export default NewMatchScreen;
 
 /** A selectable mode. The Custom card shows its options when selected. */
-function ModeCard({
+const ModeCard = ({
   choice,
   name,
   summary,
@@ -115,7 +117,7 @@ function ModeCard({
   selected: boolean;
   onSelect: (choice: ModeChoice) => void;
   children?: ReactNode;
-}) {
+}) => {
   return (
     <View style={[styles.card, selected && styles.cardSelected]}>
       <Pressable
@@ -132,15 +134,15 @@ function ModeCard({
       {selected && children}
     </View>
   );
-}
+};
 
-function WindStrengthPicker({
+const WindStrengthPicker = ({
   value,
   onChange,
 }: {
   value: WindStrength;
   onChange: (windStrength: WindStrength) => void;
-}) {
+}) => {
   const strengths = Object.keys(windStrengths) as WindStrength[];
   return (
     <View style={styles.windRow}>
@@ -168,7 +170,7 @@ function WindStrengthPicker({
       </View>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },

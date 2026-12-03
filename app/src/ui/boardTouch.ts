@@ -11,25 +11,27 @@ export type BoardTouchMode = 'throw' | 'move';
 /** What a new touch on the board starts. */
 export type BoardTouchAction = 'wind-charge' | 'place' | 'aim' | 'none';
 
-interface BoardTouchContext {
+type BoardTouchContext = {
   /** A cube is sliding: a touch fires a wind charge. */
   sliding: boolean;
   /** The shooter is lining up and may throw. */
   canAim: boolean;
   throwView: ThrowView;
   boardTouchMode: BoardTouchMode;
-}
+};
 
 /**
  * Picks what a touch on the board does. It depends only on the game's state
  * and the player's choices, never on where the finger lands, so a drag that
  * starts on the cube does the same as one that starts beside it.
  */
-export function boardTouchAction(context: BoardTouchContext): BoardTouchAction {
+export const boardTouchAction = (
+  context: BoardTouchContext
+): BoardTouchAction => {
   if (context.sliding) return 'wind-charge';
   if (!context.canAim) return 'none';
   // In the stick view the throw happens in the panel, so the board only
   // lines the cube up.
   if (context.throwView === 'stick') return 'place';
   return context.boardTouchMode === 'move' ? 'place' : 'aim';
-}
+};

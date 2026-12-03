@@ -30,7 +30,7 @@ import { ScreenHeader } from '../ui/ScreenHeader';
  * Opened from Pause; the match waits underneath and picks the new values up
  * when it resumes.
  */
-export default function TuningScreen() {
+const TuningScreen = () => {
   const engine = useGameEngine();
   // The knobs live outside React: bump this to redraw after a change.
   const [, setRevision] = useState(0);
@@ -83,9 +83,11 @@ export default function TuningScreen() {
       </ScrollView>
     </SafeAreaView>
   );
-}
+};
 
-function KnobRow({
+export default TuningScreen;
+
+const KnobRow = ({
   label,
   value,
   changed,
@@ -101,7 +103,7 @@ function KnobRow({
   canIncrease: boolean;
   onStep: (steps: number) => void;
   onReset: () => void;
-}) {
+}) => {
   return (
     <View style={styles.row}>
       <Text style={[styles.label, changed && styles.changed]}>{label}</Text>
@@ -132,9 +134,9 @@ function KnobRow({
       </View>
     </View>
   );
-}
+};
 
-function StepButton({
+const StepButton = ({
   symbol,
   enabled,
   accessibilityLabel,
@@ -144,7 +146,7 @@ function StepButton({
   enabled: boolean;
   accessibilityLabel: string;
   onPress: () => void;
-}) {
+}) => {
   return (
     <Pressable
       onPress={onPress}
@@ -160,7 +162,7 @@ function StepButton({
       <Text style={styles.stepSymbol}>{symbol}</Text>
     </Pressable>
   );
-}
+};
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },

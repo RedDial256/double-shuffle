@@ -6,13 +6,13 @@
  */
 
 /** The fields of `eas build:list --json` that the plan reads. */
-export interface EasBuild {
+export type EasBuild = {
   status: string;
   createdAt: string;
   buildProfile?: string | null;
   runtimeVersion?: string | null;
   message?: string | null;
-}
+};
 
 export const PREVIEW_PROFILE = 'preview';
 /** Automatic builds carry this message prefix, so they can be counted. */
@@ -35,7 +35,7 @@ const sameUtcMonth = (first: Date, second: Date) =>
   first.getUTCFullYear() === second.getUTCFullYear() &&
   first.getUTCMonth() === second.getUTCMonth();
 
-export function planDeploy({
+export const planDeploy = ({
   fingerprint,
   builds,
   now,
@@ -43,7 +43,7 @@ export function planDeploy({
   fingerprint: string;
   builds: readonly EasBuild[];
   now: Date;
-}): DeployPlan {
+}): DeployPlan => {
   const previewBuilds = builds.filter(
     (build) => build.buildProfile === PREVIEW_PROFILE
   );
@@ -79,4 +79,4 @@ export function planDeploy({
       ? `Native fingerprint changed from ${latest.runtimeVersion ?? 'unknown'} to ${fingerprint}.`
       : 'No preview build yet.',
   };
-}
+};

@@ -7,15 +7,15 @@ import { defaultMode, hasBumpers } from '../game/mode';
  * `GameMode` so the text stays true for every mode, and it has no React dependency so
  * it can be tested headlessly.
  */
-export interface RulebookSection {
+export type RulebookSection = {
   id: string;
   title: string;
   paragraphs: string[];
-}
+};
 
-export function rulebook(
+export const rulebook = (
   mode: Readonly<GameMode> = defaultMode
-): RulebookSection[] {
+): RulebookSection[] => {
   const [red, blue] = config.teamNames;
   const target = mode.targetScore;
   const cubes = mode.cubesPerRound;
@@ -96,4 +96,4 @@ export function rulebook(
       ],
     },
   ];
-}
+};

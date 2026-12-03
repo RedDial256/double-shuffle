@@ -5,7 +5,7 @@ import { centreHit, type HitPoint } from '../game/hitPoint';
 import type { AimShot } from './aimShot';
 import type { BoardTouchMode } from './boardTouch';
 
-interface ThrowState {
+type ThrowState = {
   /** Where the next throw will strike the cube's face. */
   hitPoint: Readonly<HitPoint>;
   /** Power of the pull on the stick in progress, 0 to 1, or 0 when there is none. */
@@ -20,7 +20,7 @@ interface ThrowState {
   setBoardTouchMode: (boardTouchMode: BoardTouchMode) => void;
   /** Back to a centre hit and no pull, for a new throw. Keeps the touch mode. */
   reset: () => void;
-}
+};
 
 /**
  * The throw being set up, in the throw panel or on the board. The board reads

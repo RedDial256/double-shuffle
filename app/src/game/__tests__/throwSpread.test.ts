@@ -14,7 +14,7 @@ const DT = 1 / 60;
 const classicWithoutBumpers = { ...classicMode, bumpers: 0 };
 
 /** Throw straight ahead and record the cube's path until it stops. */
-function throwStraight(seed: number, power: number) {
+const throwStraight = (seed: number, power: number) => {
   const engine = new GameEngine();
   engine.spreadRandom = seededRandom(seed);
   engine.startMatch(classicWithoutBumpers);
@@ -30,7 +30,7 @@ function throwStraight(seed: number, power: number) {
     path.push({ along: startY - cube.y, across: cube.x - startX });
   }
   return { path, deviation: engine.lastDeviation };
-}
+};
 
 describe('the spread of a throw', () => {
   it('draws normal numbers with mean 0 and standard deviation 1', () => {

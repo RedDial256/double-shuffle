@@ -70,6 +70,14 @@ Keep the label set small. Use only these, plus GitHub's defaults:
   its own size and weight. Grow the token set when a screen needs a new value,
   and keep `docs/design-system.md` in step.
 * Everything in English: code, comments, UI text, commit messages, docs.
+* Declare object shapes with `type`, never `interface`
+  (`@typescript-eslint/consistent-type-definitions`).
+* Write functions as arrow functions assigned to a `const`, React components
+  and Expo Router screens included, never as `function` declarations
+  (`func-style`, `react/function-component-definition`). A screen's default
+  export is `const HomeScreen = () => …` followed by
+  `export default HomeScreen;`. Declare a function before code that runs at
+  module load calls it, since a `const` is not hoisted.
 * Variables and functions have names that explain their purpose. No
   single-letter names (`e`, `v`, `s`, `i`…): write `event`, `view`, `state`,
   `index`. ESLint's `id-length` rule warns about them; don't add new ones.

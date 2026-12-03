@@ -40,7 +40,7 @@ import { drawThrowDeviation } from './throwSpread';
 export type Phase =
   'aiming' | 'sliding' | 'resolving' | 'round_break' | 'game_over';
 
-export interface Cube {
+export type Cube = {
   id: number;
   team: number;
   state: CubeState;
@@ -58,9 +58,9 @@ export interface Cube {
   y: number;
   angle: number;
   forwardEdgeY: number;
-}
+};
 
-export interface WindCharge {
+export type WindCharge = {
   x: number;
   y: number;
   dx: number;
@@ -71,7 +71,7 @@ export interface WindCharge {
   flash: number;
   blastX: number;
   blastY: number;
-}
+};
 
 const FIXED_DT = 1 / 120;
 const HALF = 0.5;

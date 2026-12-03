@@ -9,7 +9,7 @@ import { RulesBody } from '../ui/RulesBody';
 import { ScreenHeader } from '../ui/ScreenHeader';
 
 /** The rulebook, opened from Home or from the Pause menu. */
-export default function RulesScreen() {
+const RulesScreen = () => {
   const engine = useGameEngine();
   return (
     <SafeAreaView style={styles.root}>
@@ -17,7 +17,9 @@ export default function RulesScreen() {
       <RulesBody mode={engine.mode} />
     </SafeAreaView>
   );
-}
+};
+
+export default RulesScreen;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },

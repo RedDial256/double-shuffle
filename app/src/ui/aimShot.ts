@@ -1,20 +1,20 @@
 import { config } from '../game/config';
 
 /** A pull-back drag on the rink, in world units (blocks). */
-export interface AimDrag {
+export type AimDrag = {
   startX: number;
   startY: number;
   currentX: number;
   currentY: number;
-}
+};
 
-export interface AimShot {
+export type AimShot = {
   /** Unit vector of the throw. Forward is -Y. */
   directionX: number;
   directionY: number;
   /** 0 (no throw) to 1 (full power). */
   power: number;
-}
+};
 
 /** Drags shorter than this, in world units, keep the straight-ahead aim. */
 const minimumAimLength = 0.02;
@@ -25,13 +25,13 @@ const minimumAimLength = 0.02;
  * the bottom of the screen, so full power has to fit in the room that is
  * there, down to a floor that keeps the control from getting twitchy.
  */
-export function fullPowerDragPx(roomBelowStartPx: number): number {
+export const fullPowerDragPx = (roomBelowStartPx: number): number => {
   const reachable = roomBelowStartPx * config.aimDragRoomShare;
   return Math.max(
     config.aimDragMinFullPowerPx,
     Math.min(config.aimDragFullPowerPx, reachable)
   );
-}
+};
 
 /**
  * The throw implied by a slingshot drag: pull back (towards the shooter) to
@@ -42,11 +42,11 @@ export function fullPowerDragPx(roomBelowStartPx: number): number {
  * pulls are clamped to `aimMaxAngleDeg`, and the angle moves continuously up
  * to that limit.
  */
-export function shotFromDrag(
+export const shotFromDrag = (
   drag: AimDrag,
   pixelsPerBlock: number,
   roomBelowStartPx: number
-): AimShot {
+): AimShot => {
   // The throw goes from the finger back towards where the drag started.
   const pullX = drag.startX - drag.currentX;
   const pullY = drag.startY - drag.currentY;
@@ -69,4 +69,4 @@ export function shotFromDrag(
     directionY: -Math.cos(angle),
     power,
   };
-}
+};

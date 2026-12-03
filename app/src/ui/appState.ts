@@ -5,6 +5,6 @@ import type { AppStateStatus } from 'react-native';
  * or `inactive` while the iOS app switcher or a call is up) should pause a
  * match.
  */
-export function isAppInForeground(appState: AppStateStatus): boolean {
+export const isAppInForeground = (appState: AppStateStatus): boolean => {
   return appState === 'active';
-}
+};

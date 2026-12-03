@@ -14,10 +14,10 @@ import { config } from './config';
  *    skims with little friction for a short distance, then slides as normal.
  *    Both grow with the distance from the centre.
  */
-export interface HitPoint {
+export type HitPoint = {
   horizontal: number;
   vertical: number;
-}
+};
 
 export const centreHit: Readonly<HitPoint> = Object.freeze({
   horizontal: 0,
@@ -40,7 +40,7 @@ export type ShotGrip = 'low' | 'standard' | 'lifted';
  */
 const GRIP_NAME_THRESHOLD = 1 / 3;
 
-export interface HitShot {
+export type HitShot = {
   /** Turn from the aimed direction, in radians. Positive turns right (+x). */
   angle: number;
   /** Power after the hit, 0 to 1. */
@@ -50,29 +50,29 @@ export interface HitShot {
   dampScale: number;
   /** Blocks the cube skims with almost no friction before it grips. */
   skimBlocks: number;
-}
+};
 
 /** 0 at the centre of the face, 1 at a corner. */
 export const hitOffCentre = (point: HitPoint) =>
   Math.min(1, Math.hypot(point.horizontal, point.vertical) / Math.SQRT2);
 
 /** The grip a hit point gives, in words. */
-export function gripOf(point: HitPoint): ShotGrip {
+export const gripOf = (point: HitPoint): ShotGrip => {
   if (point.vertical <= -GRIP_NAME_THRESHOLD) return 'low';
   if (point.vertical >= GRIP_NAME_THRESHOLD) return 'lifted';
   return 'standard';
-}
+};
 
 /**
  * What a hit does to the throw. `random` returns numbers in [0, 1), like
  * `Math.random`; the further the hit is from the centre, the more it wobbles
  * the angle and the power, so edge hits are riskier.
  */
-export function shotFromHit(
+export const shotFromHit = (
   hitPoint: HitPoint,
   power: number,
   random: () => number
-): HitShot {
+): HitShot => {
   const point = clampHitPoint(hitPoint);
   const offCentre = hitOffCentre(point);
   // Centred noise in [-1, 1), scaled by how far off centre the hit was.
@@ -97,4 +97,4 @@ export function shotFromHit(
     dampScale: 1 + above * (config.lowShotDampScale - 1),
     skimBlocks: below * config.liftedSkimBlocks,
   };
-}
+};

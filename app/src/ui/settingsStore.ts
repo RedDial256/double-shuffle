@@ -22,22 +22,22 @@ export type ThrowView = 'stick' | 'board';
 const throwViews: readonly ThrowView[] = ['stick', 'board'];
 
 /** What is saved on the device and survives an app restart. */
-export interface SavedSettings {
+export type SavedSettings = {
   /** The preset id or 'custom' picked for the next match. */
   modeChoice: ModeChoice;
   customSettings: CustomSettings;
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   throwView: ThrowView;
-}
+};
 
-interface SettingsActions {
+type SettingsActions = {
   chooseMode: (modeChoice: ModeChoice) => void;
   updateCustomSettings: (changes: Partial<CustomSettings>) => void;
   setSoundEnabled: (enabled: boolean) => void;
   setHapticsEnabled: (enabled: boolean) => void;
   setThrowView: (throwView: ThrowView) => void;
-}
+};
 
 export type SettingsState = SavedSettings & SettingsActions;
 
@@ -60,7 +60,7 @@ const isModeChoice = (value: unknown): value is ModeChoice =>
  * may be from an older version, missing fields or hand-edited, so anything
  * unknown falls back to the default.
  */
-export function sanitizeSavedSettings(saved: unknown): SavedSettings {
+export const sanitizeSavedSettings = (saved: unknown): SavedSettings => {
   const fields =
     typeof saved === 'object' && saved !== null
       ? (saved as Partial<Record<keyof SavedSettings, unknown>>)
@@ -86,7 +86,7 @@ export function sanitizeSavedSettings(saved: unknown): SavedSettings {
       ? (fields.throwView as ThrowView)
       : defaultSavedSettings.throwView,
   };
-}
+};
 
 /**
  * The player's choices: the mode for the next match, the Custom options and

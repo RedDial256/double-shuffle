@@ -7,7 +7,7 @@ import type { GameEngine } from '../game/engine';
  * event. The engine is an external store, so this subscribes through
  * `useSyncExternalStore` instead of mirroring it into state from an effect.
  */
-export function useEngineState(engine: GameEngine): void {
+export const useEngineState = (engine: GameEngine): void => {
   const stateRevision = useRef(0);
   const subscribe = useCallback(
     (onStoreChange: () => void) =>
@@ -19,4 +19,4 @@ export function useEngineState(engine: GameEngine): void {
     [engine]
   );
   useSyncExternalStore(subscribe, () => stateRevision.current);
-}
+};

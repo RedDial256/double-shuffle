@@ -6,7 +6,7 @@ import { useThrowStore } from './throwStore';
  * pulling back from the cube, or move the cube along the starting line
  * (D-36). It lights up while a drag moves the cube.
  */
-export function BoardTouchToggle() {
+export const BoardTouchToggle = () => {
   const boardTouchMode = useThrowStore((state) => state.boardTouchMode);
   const setBoardTouchMode = useThrowStore((state) => state.setBoardTouchMode);
   const moving = boardTouchMode === 'move';
@@ -23,4 +23,4 @@ export function BoardTouchToggle() {
       }
     />
   );
-}
+};

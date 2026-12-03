@@ -4,9 +4,9 @@
  * both teams are back to zero. The rulebook's joke is that the losing team
  * has to reset all the lights and cubes for the next game.
  */
-export function boardResetSteps(
+export const boardResetSteps = (
   scores: readonly [number, number]
-): [number, number][] {
+): [number, number][] => {
   const steps: [number, number][] = [];
   let [redScore, blueScore] = scores.map((score) => Math.max(0, score));
   while (redScore > 0 || blueScore > 0) {
@@ -15,4 +15,4 @@ export function boardResetSteps(
     steps.push([redScore, blueScore]);
   }
   return steps;
-}
+};

@@ -143,32 +143,32 @@ export const farBandBoundaries = () =>
 export const nearBandBoundaries = () =>
   [1, 2, 3].map((bandIndex) => yIceNear() - config.band * bandIndex);
 
-export function isOnDivider(worldY: number): boolean {
+export const isOnDivider = (worldY: number): boolean => {
   const half = config.divider / 2;
   return [...farBandBoundaries(), ...nearBandBoundaries()].some(
     (boundaryY) => Math.abs(worldY - boundaryY) <= half
   );
-}
+};
 
 /** Linear damping for whatever surface is under `y`. */
-export function dampAt(worldY: number): number {
+export const dampAt = (worldY: number): number => {
   if (worldY > yIceNear()) return config.dampPlatform;
   // Past the far edge there is only air: a cube hanging over it slides on
   // the ice under its back half until it stops or drops.
   if (worldY < yIceFar()) return config.dampIce;
   if (isOnDivider(worldY)) return config.dampDivider;
   return config.dampIce;
-}
+};
 
-export interface Dispenser {
+export type Dispenser = {
   x: number;
   y: number;
   /** Unit vector pointing into the rink. */
   nx: number;
   ny: number;
-}
+};
 
-export function dispensers(): Dispenser[] {
+export const dispensers = (): Dispenser[] => {
   const out: Dispenser[] = [];
   const hw = halfWidth();
   for (
@@ -180,4 +180,4 @@ export function dispensers(): Dispenser[] {
     out.push({ x: hw, y: dispenserY, nx: -1, ny: 0 });
   }
   return out;
-}
+};

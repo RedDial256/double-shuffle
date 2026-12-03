@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
-interface Props {
+type Props = {
   /** Two short lines, so the button covers little of the board. */
   lines: readonly [string, string];
   onPress: () => void;
@@ -10,19 +10,19 @@ interface Props {
   accessibilityHint: string;
   /** Lit up while its mode is on, for a button that toggles one. */
   selected?: boolean;
-}
+};
 
 /**
  * A small button that floats over the game screen, such as the throw view
  * toggle. Its label sits on two lines to keep it narrow.
  */
-export function BoardToolButton({
+export const BoardToolButton = ({
   lines,
   onPress,
   accessibilityLabel,
   accessibilityHint,
   selected,
-}: Props) {
+}: Props) => {
   return (
     <Pressable
       onPress={onPress}
@@ -41,7 +41,7 @@ export function BoardToolButton({
       </Text>
     </Pressable>
   );
-}
+};
 
 const styles = StyleSheet.create({
   button: {

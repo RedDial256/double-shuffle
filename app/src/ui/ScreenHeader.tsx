@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radii, spacing, textVariants } from '../theme';
 
 /** Title bar of a menu screen, with a button that goes back. */
-export function ScreenHeader({
+export const ScreenHeader = ({
   title,
   backLabel = 'Back',
   onBack,
@@ -11,7 +11,7 @@ export function ScreenHeader({
   title: string;
   backLabel?: string;
   onBack: () => void;
-}) {
+}) => {
   return (
     <View style={styles.header}>
       <Text style={styles.title} accessibilityRole="header">
@@ -26,7 +26,7 @@ export function ScreenHeader({
       </Pressable>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   header: {

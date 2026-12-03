@@ -57,7 +57,7 @@ const BOLT_RADIUS = 0.5;
 /** Per bumper: x, y, half size, alpha. */
 const BUMPER_STRIDE = 4;
 
-function shade(hex: string, amount: number): string {
+const shade = (hex: string, amount: number): string => {
   const packedColor = parseInt(hex.slice(1), 16);
   const ch = (channel: number) =>
     Math.max(
@@ -73,13 +73,13 @@ function shade(hex: string, amount: number): string {
   const green = ch((packedColor >> 8) & 255);
   const blue = ch(packedColor & 255);
   return `#${((1 << 24) | (red << 16) | (green << 8) | blue).toString(16).slice(1)}`;
-}
+};
 
-interface Props {
+type Props = {
   engine: GameEngine;
-}
+};
 
-export function Board({ engine }: Props) {
+export const Board = ({ engine }: Props) => {
   const [size, setSize] = useState({ w: 0, h: 0 });
   useEngineState(engine);
   const frame = useSharedValue<number[]>([]);
@@ -357,9 +357,9 @@ export function Board({ engine }: Props) {
       </GestureDetector>
     </View>
   );
-}
+};
 
-function CubeSprite({
+const CubeSprite = ({
   frame,
   index,
   team,
@@ -371,7 +371,7 @@ function CubeSprite({
   team: number;
   knocked: boolean;
   highlight: 'none' | 'scored' | 'dimmed';
-}) {
+}) => {
   const base = colors.team[team];
   const transform = useDerivedValue(() => {
     const frameValues = frame.value;
@@ -441,7 +441,7 @@ function CubeSprite({
       />
     </Group>
   );
-}
+};
 
 /** How far a bumper's shadow falls, as a share of its half size. */
 const BUMPER_SHADOW_SHIFT = 0.35;
@@ -453,14 +453,14 @@ const BUMPER_HIGHLIGHT_WIDTH = 0.18;
  * square lit from the top left, with its shadow falling to the bottom right.
  * Drawn as a unit square from -1 to 1, scaled to the block's half size.
  */
-function BumperSprite({
+const BumperSprite = ({
   frame,
   offset,
 }: {
   frame: SharedValue<number[]>;
   /** Where this bumper's values start in `frame`, after cubes and charges. */
   offset: number;
-}) {
+}) => {
   const transform = useDerivedValue(() => [
     { translateX: frame.value[offset] ?? 0 },
     { translateY: frame.value[offset + 1] ?? 0 },
@@ -502,16 +502,16 @@ function BumperSprite({
       />
     </Group>
   );
-}
+};
 
-function ChargeSprite({
+const ChargeSprite = ({
   frame,
   offset,
 }: {
   frame: SharedValue<number[]>;
   /** Where this charge's values start in `frame`, after all the cubes. */
   offset: number;
-}) {
+}) => {
   const cx = useDerivedValue(() => frame.value[offset] ?? 0);
   const cy = useDerivedValue(() => frame.value[offset + 1] ?? 0);
   const center = useDerivedValue(() => vec(cx.value, cy.value));
@@ -562,7 +562,7 @@ function ChargeSprite({
       </Group>
     </Group>
   );
-}
+};
 
 /** Aim lines shorter than this, in blocks, draw no cone. */
 const MIN_CONE_REACH = 0.25;
@@ -575,7 +575,7 @@ const CONE_SIGMA_TANGENT = Math.tan(spreadSigma());
  * originY, tipX, tipY, power]), `tangent` blocks wide either side per block
  * of reach.
  */
-function useConePath(aim: SharedValue<number[]>, tangent: number) {
+const useConePath = (aim: SharedValue<number[]>, tangent: number) => {
   return useDerivedValue(() => {
     const [, originX, originY, tipX, tipY] = aim.value;
     const builder = Skia.PathBuilder.Make();
@@ -591,15 +591,15 @@ function useConePath(aim: SharedValue<number[]>, tangent: number) {
     builder.close();
     return builder.detach();
   });
-}
+};
 
-function AimOverlay({
+const AimOverlay = ({
   aim,
   team,
 }: {
   aim: SharedValue<number[]>;
   team: number;
-}) {
+}) => {
   const color = shade(colors.team[team], 0.2);
   const p1 = useDerivedValue(() => vec(aim.value[1], aim.value[2]));
   const p2 = useDerivedValue(() => vec(aim.value[3], aim.value[4]));
@@ -624,6 +624,6 @@ function AimOverlay({
       </Line>
     </Group>
   );
-}
+};
 
 const styles = StyleSheet.create({ fill: { flex: 1 } });
