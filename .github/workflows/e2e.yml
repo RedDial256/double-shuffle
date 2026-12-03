@@ -53,9 +53,16 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       # The emulator is x86_64, so build only that ABI. Expo's template signs
       # release builds with the debug key, which is enough to install it.
+      # Fewer workers, a capped heap and Kotlin compiling in the Gradle
+      # process keep memory in check: with the defaults the runner sometimes
+      # ran out and lost its connection mid-build.
       - name: Build the release APK
         working-directory: app/android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+        run: >-
+          ./gradlew assembleRelease --no-daemon --max-workers=2
+          -PreactNativeArchitectures=x86_64
+          -Porg.gradle.jvmargs=-Xmx6g
+          -Pkotlin.compiler.execution.strategy=in-process
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
