@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/RedDial256/double-shuffle/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+
+### Features
+
+* add a Move cube toggle for board aim and two-line floating buttons ([#89](https://github.com/RedDial256/double-shuffle/issues/89)) ([dcd6cb7](https://github.com/RedDial256/double-shuffle/commit/dcd6cb7a1ce0647384eaf7e5f1914092533b82f9))
+* add a physics tuning panel for development builds ([#86](https://github.com/RedDial256/double-shuffle/issues/86)) ([c1003ab](https://github.com/RedDial256/double-shuffle/commit/c1003ab637e32bcb99e6257aa8d5dd6571a0b876))
+* stack the floating board buttons in one column with a fixed width ([#98](https://github.com/RedDial256/double-shuffle/issues/98)) ([8857f2c](https://github.com/RedDial256/double-shuffle/commit/8857f2cfe68af5c58eb5fb13b08a0a3ed4a162d8))
+
 ## [0.2.0](https://github.com/RedDial256/double-shuffle/compare/v0.1.0...v0.2.0) (2026-11-30)
 
 
