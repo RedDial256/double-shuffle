@@ -22,11 +22,12 @@ name: Quick match, first round
     timeout: 15000
 - takeScreenshot: 01-ready
 # Quick has 3 cubes per team, so a round is 6 throws. Throw until the round
-# ends, with a cap so a stuck board fails the flow instead of hanging it.
+# ends. The cap leaves room for swipes the app ignores, and makes a stuck
+# board fail the flow instead of hanging it.
 - repeat:
     while:
       notVisible: Round over
-    times: 8
+    times: 16
     commands:
       - extendedWaitUntil:
           visible: '(Red|Blue) to throw|Round over'
