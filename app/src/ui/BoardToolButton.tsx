@@ -1,10 +1,12 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, opacity, radii, spacing, textVariants } from '../theme';
 
+import { type BoardToolLabel, boardToolLabels } from './boardToolLabels';
+
 type Props = {
   /** Two short lines, so the button covers little of the board. */
-  lines: readonly [string, string];
+  lines: BoardToolLabel;
   onPress: () => void;
   accessibilityLabel: string;
   accessibilityHint: string;
@@ -14,7 +16,8 @@ type Props = {
 
 /**
  * A small button that floats over the game screen, such as the throw view
- * toggle. Its label sits on two lines to keep it narrow.
+ * toggle. Its label sits on two lines to keep it narrow, and every such
+ * button is as wide as the widest label in `boardToolLabels`.
  */
 export const BoardToolButton = ({
   lines,
@@ -36,9 +39,23 @@ export const BoardToolButton = ({
         selected && styles.selected,
         pressed && styles.pressed,
       ]}>
-      <Text style={[styles.label, selected && styles.selectedLabel]}>
-        {lines.join('\n')}
-      </Text>
+      <View>
+        {/* Invisible copies of every label widen the button to fit the widest
+            of them without making it taller. */}
+        {Object.values(boardToolLabels).map((labelLines) => (
+          <Text
+            key={labelLines.join(' ')}
+            style={[styles.label, styles.sizer]}
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants">
+            {labelLines.join('\n')}
+          </Text>
+        ))}
+        <Text style={[styles.label, selected && styles.selectedLabel]}>
+          {lines.join('\n')}
+        </Text>
+      </View>
     </Pressable>
   );
 };
@@ -63,4 +80,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   selectedLabel: { color: colors.text.onAccent },
+  sizer: { height: 0, opacity: 0, overflow: 'hidden' },
 });

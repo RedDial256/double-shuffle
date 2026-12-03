@@ -83,8 +83,12 @@ const GameScreen = () => {
               <Board engine={engine} />
             )}
             <View style={styles.toggles}>
+              {throwView === 'board' && (
+                <View style={styles.moveCubeToggle}>
+                  <BoardTouchToggle />
+                </View>
+              )}
               <ThrowViewToggle />
-              {throwView === 'board' && <BoardTouchToggle />}
             </View>
           </View>
         }
@@ -107,13 +111,19 @@ const styles = StyleSheet.create({
   throwPanel: { flex: PANEL_SHARE },
   // The view toggle floats in the same spot in both views, at the top left
   // of the throw panel, and outside the touch areas so a press on it is never
-  // taken for a throw. In the board view the Move cube toggle sits beside it.
+  // taken for a throw. In the board view the Move cube toggle sits above it,
+  // in a narrow column that hides little of the board, and the view toggle
+  // doesn't move.
   toggles: {
     position: 'absolute',
-    flexDirection: 'row',
-    gap: spacing.xs,
     top: `${(BOARD_SHARE / (BOARD_SHARE + PANEL_SHARE)) * 100}%`,
     left: spacing.xs,
     marginTop: spacing.xs,
+  },
+  moveCubeToggle: {
+    position: 'absolute',
+    bottom: '100%',
+    left: 0,
+    marginBottom: spacing.xs,
   },
 });

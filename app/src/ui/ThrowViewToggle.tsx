@@ -1,4 +1,5 @@
 import { BoardToolButton } from './BoardToolButton';
+import { boardToolLabels } from './boardToolLabels';
 import { useSettingsStore } from './settingsStore';
 
 /**
@@ -12,7 +13,7 @@ export const ThrowViewToggle = () => {
   const onStick = throwView === 'stick';
   return (
     <BoardToolButton
-      lines={onStick ? ['Board', 'aim'] : ['Stick', 'view']}
+      lines={onStick ? boardToolLabels.boardAim : boardToolLabels.stickView}
       onPress={() => setThrowView(onStick ? 'board' : 'stick')}
       accessibilityLabel={
         onStick ? 'Aim on the board' : 'Use the shuffle stick'

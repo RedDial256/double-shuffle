@@ -21,7 +21,10 @@ rather than striking it out, and put the reasoning for decisions in
 * Prefer an explicit control (a button or toggle) over a gesture whose
   meaning depends on where the finger lands: the user found that kind of
   gesture unreliable (D-36). Keep buttons that float over the board compact,
-  with two-line labels where they fit, so they hide little of the rink.
+  with two-line labels where they fit, stacked in one column rather than side
+  by side, so they hide little of the rink. They share one fixed width, set
+  by the widest label, so they look uniform and none resizes when its label
+  changes.
 
 ## Workflow
 
