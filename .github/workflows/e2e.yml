@@ -1,0 +1,102 @@
+name: E2E
+
+# Builds a release APK on the runner (no EAS build quota), starts an Android
+# emulator and runs the Maestro flows in e2e/flows (#93). Phase 1 runs it by
+# hand and on PRs that change the flows; phase 2 will call it from
+# deploy.yml before anything is published.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Tag or commit to test
+        type: string
+        required: true
+  pull_request:
+    paths:
+      - e2e/**
+      - .github/workflows/e2e.yml
+
+concurrency:
+  group: e2e-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APK_PATH: app/android/app/build/outputs/apk/release/app-release.apk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci
+      - name: Generate the Android project
+        working-directory: app
+        run: npx expo prebuild --platform android --no-install
+      # The emulator is x86_64, so build only that ABI. Expo's template signs
+      # release builds with the debug key, which is enough to install it.
+      # Fewer workers, a capped heap and Kotlin compiling in the Gradle
+      # process keep memory in check: with the defaults the runner sometimes
+      # ran out and lost its connection mid-build.
+      - name: Build the release APK
+        working-directory: app/android
+        run: >-
+          ./gradlew assembleRelease --no-daemon --max-workers=2
+          -PreactNativeArchitectures=x86_64
+          "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g"
+          -Pkotlin.compiler.execution.strategy=in-process
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the flows on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: E2E_OUTPUT_DIR="$PWD/e2e-output" e2e/ci-run.sh "$APK_PATH"
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            e2e-output/
+            ~/.maestro/tests/
+          if-no-files-found: ignore
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f e2e-output/report.xml ]; then
+            echo '### Maestro flows' >> "$GITHUB_STEP_SUMMARY"
+            grep -o '<testcase [^>]*' e2e-output/report.xml | sed 's/^/* /' >> "$GITHUB_STEP_SUMMARY"
+          fi

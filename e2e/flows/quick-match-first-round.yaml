@@ -1,0 +1,43 @@
+# Spike for #93: open the app, start a Quick match, play the first round
+# with the shuffle stick and check that the round score appears.
+appId: com.reddial.doubleshuffle
+name: Quick match, first round
+---
+- launchApp:
+    clearState: true
+- startRecording: quick-match-first-round
+# A cold start of a release build on the CI emulator can take a while.
+- extendedWaitUntil:
+    visible: Play|.*isn't responding
+    timeout: 60000
+- runFlow: ../subflows/dismiss-system-dialog.yaml
+- extendedWaitUntil:
+    visible: Play
+    timeout: 30000
+- tapOn: Play
+- tapOn: Quick
+- tapOn: Start Quick
+- extendedWaitUntil:
+    visible: Red to throw
+    timeout: 15000
+- takeScreenshot: 01-ready
+# Quick has 3 cubes per team, so a round is 6 throws. Throw until the round
+# is scored: the round card shows "Round over" for a few seconds, and after it
+# a team's score is above 0. Reading the screen is slow on the CI emulator, so
+# the flow can miss the card and relies on the score. The cap leaves room for
+# swipes the app ignores, and makes a stuck board fail instead of hang.
+- repeat:
+    while:
+      notVisible: 'Round over|(Red|Blue) [1-9][0-9]*'
+    times: 16
+    commands:
+      - extendedWaitUntil:
+          visible: '(Red|Blue) to throw|Round over|(Red|Blue) [1-9][0-9]*'
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: '(Red|Blue) to throw'
+          file: ../subflows/throw-with-stick.yaml
+- takeScreenshot: 02-round-scored
+- assertVisible: 'Round over|(Red|Blue) [1-9][0-9]*'
+- stopRecording

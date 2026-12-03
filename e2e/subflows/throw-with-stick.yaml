@@ -1,0 +1,17 @@
+# Throw with the shuffle stick: press on the right side of the throw panel,
+# clear of the cube's face and of the board buttons, and pull down before
+# letting go, like perf/lib/device.sh throw_cube. On a 1080 × 2400 screen the
+# panel spans y 1750 to 2337 and the face x 379 to 701.
+appId: com.reddial.doubleshuffle
+---
+- swipe:
+    start: 88%, 75%
+    end: 88%, 89%
+    duration: 500
+# The cube is now sliding and the other team can fire. A swipe the app
+# ignored (the cube wasn't ready yet) leaves the banner as it was, and the
+# caller simply throws again.
+- extendedWaitUntil:
+    visible: '.*tap to fire.*|Round over'
+    timeout: 5000
+    optional: true
