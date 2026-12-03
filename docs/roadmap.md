@@ -123,9 +123,6 @@ Part of 0.2.1, after 0.2.0 ships.
 * Measure performance on a mid-range Android phone, on the 0.2.0 build.
   Below 60 fps, move the loop to Reanimated's `useFrameCallback` or cut
   per-frame allocations, in 0.2.1 or 0.3.0.
-* Debug panel for live tuning: `dampIce`, `launchSpeedMax`, `windTravelSpeed`,
-  `windBlastImpulse`, the `throwPull*` settings, the hit-point numbers, `cubeBounce`,
-  `wallBounce`, and the bumper counts, lifetimes and spawn delay (D-31).
 * At least 5 two-player playtest sessions, with findings logged in
   `decisions.md`.
 
@@ -289,7 +286,7 @@ rotate, both our own and fan-made.
 
 ## Next steps
 
-1. Release 0.2.0 and make an internal EAS build of it.
-2. On that build: the fps measurement and the playtests on a real device.
-3. 0.2.1: the debug panel and the automatic internal deploys.
-4. Investigate the analytics tool and the bundle ID (decisions 6 and 7).
+1. Release 0.2.1, which deploys the internal build to testers (D-35).
+2. On that build: the fps measurement and the playtests on a real device,
+   tuning with the debug panel (D-34).
+3. Investigate the analytics tool and the bundle ID (decisions 6 and 7).

@@ -50,6 +50,15 @@ export default function PauseScreen() {
             router.push({ pathname: '/settings', params: { from: 'pause' } })
           }
         />
+        {__DEV__ && (
+          <MenuButton
+            label="Tune physics"
+            accessibilityHint="Development builds only: change the physics live"
+            onPress={() =>
+              router.push({ pathname: '/tuning', params: { from: 'pause' } })
+            }
+          />
+        )}
         <MenuButton
           label="Quit to Home"
           accessibilityHint="Ends the current match"

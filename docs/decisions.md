@@ -667,6 +667,32 @@ point-of-view throw, bumpers and the throw spread. The rest of M2 moves to
 check and tests in CI. The frame rate on a mid-range Android phone (#15) is
 measured on the 0.2.0 build, so it covers the game players actually get, and
 any performance fix it calls for ships in 0.2.1 or 0.3.0.
+## D-34 — A physics tuning panel in development builds
+
+Playtests need to try numbers without a rebuild (#17).
+
+* **Where.** Pause has a **Tune physics** entry in development builds only
+  (`__DEV__`). It opens `/tuning` as a modal over the paused match.
+* **What.** One row per knob, with − and + buttons that move it by a fixed
+  step within a range: ice drag, top launch speed, wind charge speed, wind
+  blast push, the full-power pull for the stick and for board aim, the edge
+  hit turn, the top hit's extra drag, the bottom hit's skim, cube and wall
+  bounce, the bumper count, and the shortest and longest bumper lifetime and
+  spawn delay. The knobs live in `src/game/tuning.ts`.
+* **How long a change lasts.** Knobs on `config` change it in place and last
+  until the app reloads. The wind blast push and the bumper count belong to
+  the match's mode, so they swap in a copy of it and last until a new match
+  starts from the menu; the presets are never touched. Bounce is applied to
+  the walls and the cubes already on the board at once
+  (`engine.refreshMaterials()`). Nothing is saved.
+* **Getting values out.** Changed rows turn the accent colour. **Share
+  values** sends every value as `file: key = value` lines, changed ones
+  marked with `*`, through the system share sheet, so they can go into an
+  issue and back into `config.ts` or `mode.ts`. Each row's ↺ button puts
+  that knob back, and **Reset all** at the bottom puts back everything the
+  panel changed.
+* The share sheet avoids adding a clipboard dependency for a development
+  tool.
 ## D-35 — Automatic internal deploys
 
 This builds the Deploys flow in the roadmap (#19).

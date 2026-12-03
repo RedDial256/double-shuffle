@@ -130,6 +130,8 @@ export class GameEngine {
 
   private world: World;
   private bumperBodies = new Map<number, Body>();
+  /** The two side walls, so their bounce can be changed live. */
+  private wallBodies: Body[] = [];
   /** Id of the last cube whose throw has been given its spread. */
   private spreadCubeId = -1;
   /** Clock time when the next bumper may appear. */
@@ -166,6 +168,7 @@ export class GameEngine {
         type: 'static',
         position: Vec2(side * (hw + thick / 2), len / 2),
       });
+      this.wallBodies.push(wall);
       wall.createFixture({
         shape: new Box(thick / 2, len / 2 + 5),
         friction: 0,
@@ -173,6 +176,32 @@ export class GameEngine {
       });
     }
     return world;
+  }
+
+  /**
+   * Applies `config.wallBounce` and `config.cubeBounce` to the walls and the
+   * cubes already on the board. The debug panel calls it after changing
+   * them; new cubes pick the values up anyway.
+   */
+  refreshMaterials() {
+    for (const wall of this.wallBodies) {
+      for (
+        let fixture = wall.getFixtureList();
+        fixture;
+        fixture = fixture.getNext()
+      ) {
+        fixture.setRestitution(config.wallBounce);
+      }
+    }
+    for (const cube of this.cubes) {
+      for (
+        let fixture = cube.body.getFixtureList();
+        fixture;
+        fixture = fixture.getNext()
+      ) {
+        fixture.setRestitution(config.cubeBounce);
+      }
+    }
   }
 
   // -------------------------------------------------------------------------

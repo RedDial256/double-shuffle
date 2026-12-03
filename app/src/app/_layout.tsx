@@ -48,6 +48,8 @@ export default function RootLayout() {
           <Stack.Screen name="rules" options={pageOrModalFromPause} />
           <Stack.Screen name="history" />
           <Stack.Screen name="settings" options={pageOrModalFromPause} />
+          {/* Development builds only: the Pause menu hides the way in. */}
+          <Stack.Screen name="tuning" options={pageOrModalFromPause} />
         </Stack>
       </GameEngineProvider>
     </GestureHandlerRootView>
