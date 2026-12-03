@@ -2,10 +2,10 @@ import { useLayoutEffect, useRef } from 'react';
 
 import { usePanGesture } from 'react-native-gesture-handler';
 
-import { yIceNear } from '../game/config';
 import type { GameEngine } from '../game/engine';
 
 import { type AimDrag, shotFromDrag } from './aimShot';
+import { boardTouchAction } from './boardTouch';
 import { useSettingsStore } from './settingsStore';
 import { useThrowStore } from './throwStore';
 
@@ -24,12 +24,13 @@ const MIN_BOARD_THROW_POWER = 0.02;
 type TouchMode = 'none' | 'placing' | 'aiming';
 
 /**
- * Touch input on the board half of the game screen:
- *  - while the shooter lines up, a drag on the shooter's platform slides the
- *    cube along the starting line under the finger. In the stick view a drag
- *    anywhere on the board does it, since throwing happens in the panel;
- *  - in the board view, a drag on the ice pulls back from the cube to aim,
- *    and letting go throws (docs/decisions.md D-30);
+ * Touch input on the board half of the game screen (`boardTouchAction`):
+ *  - while the shooter lines up in the stick view, a drag anywhere on the
+ *    board slides the cube along the starting line under the finger, since
+ *    throwing happens in the panel;
+ *  - in the board view, the Move cube button picks what a drag does: in
+ *    throw mode it pulls back from the cube to aim and letting go throws
+ *    (docs/decisions.md D-30), in move mode it slides the cube (D-36);
  *  - while a cube slides, a touch fires the wind-charge dispenser nearest it.
  */
 export function useBoardGesture(engine: GameEngine, transform: BoardTransform) {
@@ -67,15 +68,15 @@ export function useBoardGesture(engine: GameEngine, transform: BoardTransform) {
       const worldPoint = toWorld(event.x, event.y);
       const current = touch.current;
       current.mode = 'none';
-      if (engine.phase === 'sliding') {
+      const action = boardTouchAction({
+        sliding: engine.phase === 'sliding',
+        canAim: engine.canAim(),
+        throwView: useSettingsStore.getState().throwView,
+        boardTouchMode: useThrowStore.getState().boardTouchMode,
+      });
+      if (action === 'wind-charge') {
         engine.fireWindChargeNear(worldPoint.x, worldPoint.y);
-        return;
-      }
-      if (!engine.canAim()) return;
-      const aimOnBoard = useSettingsStore.getState().throwView === 'board';
-      // Below the starting line is the shooter's own platform: that is for
-      // lining the cube up, not for aiming.
-      if (aimOnBoard && worldPoint.y <= yIceNear()) {
+      } else if (action === 'aim') {
         current.mode = 'aiming';
         current.drag = {
           startX: worldPoint.x,
@@ -84,10 +85,10 @@ export function useBoardGesture(engine: GameEngine, transform: BoardTransform) {
           currentY: worldPoint.y,
         };
         current.roomBelowStartPx = transformRef.current.height - event.y;
-        return;
+      } else if (action === 'place') {
+        current.mode = 'placing';
+        engine.placeCubeAtX(worldPoint.x);
       }
-      current.mode = 'placing';
-      engine.placeCubeAtX(worldPoint.x);
     },
     onUpdate: (event) => {
       const current = touch.current;

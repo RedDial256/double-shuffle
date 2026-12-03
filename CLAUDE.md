@@ -18,6 +18,10 @@ rather than striking it out, and put the reasoning for decisions in
 * Every minor version must include features that are interesting to the
   player. When planning a release, pair infrastructure or tuning work with
   player-facing features rather than shipping it alone (D-22).
+* Prefer an explicit control (a button or toggle) over a gesture whose
+  meaning depends on where the finger lands: the user found that kind of
+  gesture unreliable (D-36). Keep buttons that float over the board compact,
+  with two-line labels where they fit, so they hide little of the rink.
 
 ## Workflow
 
