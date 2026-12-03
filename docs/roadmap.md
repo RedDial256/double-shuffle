@@ -70,6 +70,7 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 11 | Empty space beside the rink on tall screens | Decided: crop the platforms so the rink scales up (D-27) | — |
 | 12 | Lining up the cube in board aim | Decided: a Move cube toggle instead of guessing from where the finger lands (D-36) | — |
 | 13 | E2E test tool (Maestro, Detox) and where it runs (EAS Workflows or GitHub Actions) | To investigate (#93) | M4 |
+| 14 | Icons: a library or our own, and where to use them | To investigate (#96) | M4 |
 
 ## Milestones
 
@@ -152,6 +153,9 @@ again without touching code.
 * E2E tests before each release: first explore the tools (Maestro and Maestro
   Studio, Detox), then run the critical flows in the release flow and deploy
   the preview build only if they pass (#93).
+* Iconography: first explore and propose icons (a library such as
+  `@expo/vector-icons`, Lucide or Phosphor, or our own in the voxel style) and
+  where they go, then add them on the design tokens (#96).
 
 **Done when:** no placeholder rectangles remain, every key moment has sound
 and vibration, a new player learns the rules from the quick game, and a
