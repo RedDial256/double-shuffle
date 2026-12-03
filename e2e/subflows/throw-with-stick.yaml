@@ -1,0 +1,15 @@
+# Throw with the shuffle stick: press on the right side of the throw panel,
+# clear of the cube's face and of the board buttons, and pull down before
+# letting go, like perf/lib/device.sh throw_cube. The panel fills the bottom
+# of the screen in the stick view.
+appId: com.reddial.doubleshuffle
+---
+- swipe:
+    start: 88%, 76%
+    end: 88%, 90%
+    duration: 500
+# Wait for the throw to leave the aiming phase, so the caller doesn't see the
+# old "to throw" banner and throw again.
+- extendedWaitUntil:
+    notVisible: '(Red|Blue) to throw'
+    timeout: 5000

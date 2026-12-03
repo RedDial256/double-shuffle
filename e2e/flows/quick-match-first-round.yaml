@@ -1,0 +1,33 @@
+# Spike for #93: open the app, start a Quick match, play the first round
+# with the shuffle stick and check that the round score appears.
+appId: com.reddial.doubleshuffle
+name: Quick match, first round
+---
+- launchApp:
+    clearState: true
+- startRecording: quick-match-first-round
+- tapOn: Play
+- tapOn: Quick
+- tapOn: Start Quick
+- extendedWaitUntil:
+    visible: Red to throw
+    timeout: 15000
+- takeScreenshot: 01-ready
+# Quick has 3 cubes per team, so a round is 6 throws. Throw until the round
+# ends, with a cap so a stuck board fails the flow instead of hanging it.
+- repeat:
+    while:
+      notVisible: Round over
+    times: 8
+    commands:
+      - extendedWaitUntil:
+          visible: '(Red|Blue) to throw|Round over'
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: '(Red|Blue) to throw'
+          file: ../subflows/throw-with-stick.yaml
+- assertVisible: Round over
+- assertVisible: Round 1
+- takeScreenshot: 02-round-score
+- stopRecording

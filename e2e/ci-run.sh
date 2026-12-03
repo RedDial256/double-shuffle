@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Install the APK on the running emulator and run the Maestro flows. Used by
+# .github/workflows/e2e.yml inside android-emulator-runner; run it locally
+# the same way with an emulator or device connected:
+#
+#   e2e/ci-run.sh path/to/app.apk [flow ...]
+
+set -euo pipefail
+
+E2E_DIR="$(cd "$(dirname "$0")" && pwd)"
+readonly apk_path="$1"
+shift
+readonly output_dir="${E2E_OUTPUT_DIR:-$E2E_DIR/output}"
+
+mkdir -p "$output_dir"
+adb install -r "$apk_path"
+
+flows=("$@")
+[[ ${#flows[@]} -gt 0 ]] || flows=("$E2E_DIR/flows")
+
+maestro test "${flows[@]}" \
+  --format junit \
+  --output "$output_dir/report.xml" \
+  --test-output-dir "$output_dir" \
+  --debug-output "$output_dir/debug"
