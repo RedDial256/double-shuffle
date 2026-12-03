@@ -69,6 +69,7 @@ Open work is tracked as GitHub issues, one milestone per section below.
 | 10 | Throwing from the shooter's point of view (split screen, hit point on the cube) | Decided: all of it in 0.2.0 (D-23) | — |
 | 11 | Empty space beside the rink on tall screens | Decided: crop the platforms so the rink scales up (D-27) | — |
 | 12 | Lining up the cube in board aim | Decided: a Move cube toggle instead of guessing from where the finger lands (D-36) | — |
+| 13 | E2E test tool (Maestro, Detox) and where it runs (EAS Workflows or GitHub Actions) | To investigate (#93) | M4 |
 
 ## Milestones
 
@@ -148,9 +149,16 @@ again without touching code.
 * Juice: blast particles, lights filling up, a big Round Killer moment.
 * Accessibility: tell teams apart by shape or pattern, not colour alone;
   readable text sizes.
+* Onboarding: a short guided quick game on first launch that teaches the
+  rules step by step, with arrows and a blurred or dimmed background on what
+  matters. Skippable and replayable (#92).
+* E2E tests before each release: first explore the tools (Maestro and Maestro
+  Studio, Detox), then run the critical flows in the release flow and deploy
+  the preview build only if they pass (#93).
 
-**Done when:** no placeholder rectangles remain and every key moment has sound
-and vibration.
+**Done when:** no placeholder rectangles remain, every key moment has sound
+and vibration, a new player learns the rules from the quick game, and a
+failing E2E flow blocks the preview deploy.
 
 ### M5 — Release
 
@@ -197,6 +205,7 @@ Builds that fail within 3 minutes don't count (up to 10 a month, Free only;
    has already passed on every PR that went into it.
 2. Compute the native fingerprint, the `fingerprint` runtime version
    (`expo-updates runtimeversion:resolve`).
+   From M4, the E2E flows run here, and a failure stops the deploy (#93).
 3. Same fingerprint as the last build: publish `eas update` to the `preview`
    channel. Existing builds pick it up, and no build is used.
 4. Different fingerprint: `eas build --profile preview` with
